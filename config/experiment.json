@@ -1,8 +1,8 @@
 {
   "project": "ai-coding-refinement",
-  "model": null,
+  "model": "qwen/qwen-2.5-coder-32b-instruct",
   "dataset": "livecodebench/code_generation_lite",
-  "dataset_revision": null,
+  "dataset_revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
   "language": "python",
   "random_seed": 42,
   "pilot_problems": 12,
