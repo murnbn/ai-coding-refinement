@@ -19,6 +19,7 @@
 # Large experiment outputs
 
 results/raw/
+results/
 data/raw/
 
 # Local settings
