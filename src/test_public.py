@@ -5,6 +5,7 @@ import uuid
 from pathlib import Path
 
 from huggingface_hub import hf_hub_download
+from src.output_checker import outputs_match
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -129,7 +130,7 @@ def run_test(case):
 
     if result.returncode != 0:
         status = "runtime_error"
-    elif actual == expected:
+    elif outputs_match(actual, expected):
         status = "passed"
     else:
         status = "wrong_answer"
