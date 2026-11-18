@@ -1,0 +1,26 @@
+# Credentials
+
+.env
+.env.*
+!.env.example
+*secrets\*
+\*.key
+
+# Python
+
+**pycache**/
+\*.pyc
+.venv/
+
+# macOS
+
+.DS_Store
+
+# Large experiment outputs
+
+results/raw/
+data/raw/
+
+# Local settings
+
+.vscode/
