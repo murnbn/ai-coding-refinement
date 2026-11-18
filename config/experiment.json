@@ -1,0 +1,13 @@
+{
+  "project": "ai-coding-refinement",
+  "model": null,
+  "dataset": "livecodebench/code_generation_lite",
+  "dataset_revision": null,
+  "language": "python",
+  "random_seed": 42,
+  "pilot_problems": 12,
+  "main_problems": 30,
+  "trials_per_problem": 3,
+  "token_budget": null,
+  "strategies": ["independent_sampling", "test_guided_refinement"]
+}
