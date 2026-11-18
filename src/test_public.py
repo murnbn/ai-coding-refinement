@@ -6,6 +6,7 @@ from pathlib import Path
 
 from huggingface_hub import hf_hub_download
 from src.output_checker import outputs_match
+from src.hidden_cases import load_hidden_cases
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,6 +29,20 @@ parser.add_argument(
     "--solution",
     default=None,
     help="Path to a Python solution file"
+)
+
+parser.add_argument(
+    "--suite",
+    choices=["public", "hidden"],
+    default="public",
+    help="Which benchmark tests to evaluate"
+)
+
+parser.add_argument(
+    "--limit",
+    type=int,
+    default=None,
+    help="Optional number of tests for a smoke check"
 )
 
 args = parser.parse_args()
@@ -65,11 +80,24 @@ if not SOLUTION.is_file():
     raise FileNotFoundError(SOLUTION)
 
 # 2. Load ONLY public tests.
-cases = json.loads(problem["public_test_cases"])
+
+if args.suite == "public":
+    cases = json.loads(problem["public_test_cases"])
+else:
+    cases = load_hidden_cases(
+        problem["private_test_cases"]
+    )
+
+total_available = len(cases)
+
+if args.limit is not None:
+    if args.limit < 1:
+        parser.error("--limit must be positive")
+    cases = cases[:args.limit]
 
 print("Problem:", PROBLEM_ID)
-print("Public tests:", len(cases))
-
+print("Test suite:", args.suite)
+print("Tests to run:", len(cases))
 
 def run_test(case):
     if case.get("testtype") != "stdin":
@@ -145,39 +173,70 @@ def run_test(case):
 
 
 # 3. Run every public test.
+
+from collections import Counter
+
 results = []
 
 for index, case in enumerate(cases, start=1):
-    print(f"\nRunning public test {index}...")
+    if args.suite == "public":
+        print(f"\nRunning public test {index}...")
+    else:
+        print(
+            f"Running hidden test {index}/{len(cases)}",
+            end="\r",
+            flush=True,
+        )
 
     outcome = run_test(case)
     results.append(outcome)
 
-    print("Status:", outcome["status"])
+    # Public feedback may be inspected by the model.
+    # Hidden feedback must remain restricted.
+    if args.suite == "public":
+        print("Status:", outcome["status"])
+        if outcome["stderr"]:
+            print("Error:", outcome["stderr"][:500])
 
-    if outcome["stderr"]:
-        print("Error:", outcome["stderr"][:500])
+passed = sum(
+    result["status"] == "passed"
+    for result in results
+)
 
-
-# 4. Save results.
-passed = sum(r["status"] == "passed" for r in results)
+complete = len(cases) == total_available
 
 summary = {
     "problem_id": PROBLEM_ID,
+    "suite": args.suite,
     "passed": passed,
     "total": len(results),
-    "all_passed": passed == len(results),
-    "tests": results,
+    "complete": complete,
+    "all_passed": (
+        passed == len(results)
+        if complete else None
+    ),
 }
 
-output = ROOT / "results" / PROBLEM_ID
-output.mkdir(parents=True, exist_ok=True)
+if args.suite == "public":
+    summary["tests"] = results
+    filename = "public_test_results.json"
+else:
+    # Do not save hidden inputs, expected outputs,
+    # actual outputs, or error messages.
+    summary["status_counts"] = dict(
+        Counter(r["status"] for r in results)
+    )
+    filename = "hidden_test_results.json"
 
-(output / "public_test_results.json").write_text(
+output_dir = ROOT / "results" / PROBLEM_ID
+output_dir.mkdir(parents=True, exist_ok=True)
+
+(output_dir / filename).write_text(
     json.dumps(summary, indent=2),
     encoding="utf-8",
 )
 
 print("\n--- Final Summary ---")
-print(f"Public tests passed: {passed}/{len(results)}")
-print("Saved: public_test_results.json")
+print(f"Tests passed: {passed}/{len(results)}")
+print("Complete evaluation:", complete)
+print("Saved:", filename)
