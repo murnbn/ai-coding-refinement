@@ -1,6 +1,6 @@
 {
   "project": "ai-coding-refinement",
-  "model": "qwen/qwen-2.5-coder-32b-instruct",
+  "model": "openai/gpt-4o-2024-08-06",
   "dataset": "livecodebench/code_generation_lite",
   "dataset_revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
   "language": "python",

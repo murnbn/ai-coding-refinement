@@ -13,6 +13,7 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 from huggingface_hub import hf_hub_download
+from src.code_extraction import extract_python_code
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
@@ -79,7 +80,7 @@ def generate_solution(problem):
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("Model returned no code")
 
-    code = content.strip()
+    code = extract_python_code(content)
     lines = code.splitlines()
 
     if (

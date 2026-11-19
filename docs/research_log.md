@@ -34,3 +34,30 @@ The Docker runner executed the testing procedure and captured the Python error f
 - [ ] Verify that an incorrect solution fails.
 - [ ] Compare the evaluator's behavior with LiveCodeBench's official checking rules.
 - [ ] Add held-back evaluation for final candidate scoring.
+
+## November 19, 2026 — Model Selection
+
+**Objective:** Select a suitable fixed AI model for comparing independent sampling and test-guided refinement.
+
+**Models evaluated:**
+
+- Qwen 2.5 Coder 32B Instruct
+- GPT-4o mini (2024-07-18)
+- GPT-4o (2024-08-06)
+
+**Calibration dataset:** Five LiveCodeBench v6 problems consisting of one easy, two medium, and two hard tasks.
+
+**Results:**
+
+- GPT-4o mini passed all public tests on 1 of 5 problems.
+- GPT-4o passed all public tests on 3 of 5 problems.
+- Both models failed the hard problem Magnets.
+- Qwen repeatedly produced malformed Python during earlier diagnostics.
+
+**Decision:** Select GPT-4o (2024-08-06) as the primary model for the research experiment.
+
+**Rationale:** GPT-4o demonstrated stronger performance on the small calibration set while retaining failures that may be improved through sampling or refinement. The calibration evidence is limited and is not treated as final benchmark accuracy.
+
+**Next steps:** Standardize code extraction, implement equal maximum token-budget enforcement, and run paired experimental trials.
+
+**Research note:** All debugging and model-calibration problems will be excluded from the final evaluation.

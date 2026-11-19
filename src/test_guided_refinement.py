@@ -1,4 +1,5 @@
 
+import re
 import argparse
 import json
 import os
@@ -14,6 +15,7 @@ from src.independent_sampling import (
     load_problem,
     run_public_tests,
 )
+from src.code_extraction import extract_python_code
 
 load_dotenv(ROOT / ".env")
 
@@ -107,17 +109,30 @@ def repair_solution(problem, previous_code, feedback):
     if not isinstance(code, str) or not code.strip():
         raise RuntimeError("Model returned empty code")
 
-    code = code.strip()
-    lines = code.splitlines()
+        
+    # Preserve the original model response.
+    raw_content = code
+    code = extract_python_code(raw_content)
 
-    if (
-        len(lines) >= 3
-        and lines[0].startswith("```")
-        and lines[-1].strip() == "```"
-    ):
-        code = "\n".join(lines[1:-1])
+    # Extract a Python fenced code block even when the
+    # model includes explanations before or after it.
+    match = re.search(
+        r"```(?:python|py)?[ \t]*\r?\n(.*?)\r?\n```",
+        raw_content,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
 
-    return code, data.get("usage") or {}, choice.get("finish_reason")
+    if match:
+        code = match.group(1).strip()
+    else:
+        code = raw_content.strip()
+
+    return (
+        code,
+        data.get("usage") or {},
+        choice.get("finish_reason"),
+        raw_content,
+    )
 
 
 def main():
@@ -207,11 +222,15 @@ def main():
             current_tests,
         )
 
-        code, usage, finish_reason = repair_solution(
+        code, usage, finish_reason, raw_content = repair_solution(
             problem,
             current_code,
             feedback,
         )
+        (output_dir / f"repair_{number}_raw.txt").write_text(
+            raw_content,
+            encoding="utf-8",
+            )
 
         solution_path = output_dir / f"repair_{number}.py"
         solution_path.write_text(code + "\n")
