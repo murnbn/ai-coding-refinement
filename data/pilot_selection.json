@@ -1,0 +1,66 @@
+{
+  "dataset_revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+  "seed": 20261122,
+  "problems": [
+    {
+      "problem_id": "abc400_b",
+      "title": "Sum of Geometric Series",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc399_b",
+      "title": "Ranking with Ties",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc391_b",
+      "title": "Seek Grid",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc398_b",
+      "title": "Full House 3",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "arc194_a",
+      "title": "Operations on a Stack",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "arc195_a",
+      "title": "Twice Subsequence",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc388_c",
+      "title": "Various Kagamimochi",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc391_e",
+      "title": "Hierarchical Majority Vote",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "abc397_f",
+      "title": "Variety Split Hard",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "abc398_g",
+      "title": "Not Only Tree Game",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "arc193_b",
+      "title": "Broken Wheel",
+      "difficulty": "hard"
+    }
+  ]
+}
