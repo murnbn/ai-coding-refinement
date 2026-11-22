@@ -118,7 +118,9 @@ def evaluate_candidate(folder: Path, name: str, response: dict,
     return record, tests
 
 def start_run(args):
-    folder = ROOT / "results" / "paired" / args.problem_id / uuid.uuid4().hex[:8]
+    run_id = args.run_id or uuid.uuid4().hex[:8]
+    folder = ROOT / "results" / "paired" / args.problem_id / run_id
+    
     folder.mkdir(parents=True, exist_ok=False)
     state = {
         "run_id": folder.name,
@@ -257,6 +259,10 @@ def main():
     parser.add_argument("--max-additional", type=int, default=2)
     parser.add_argument("--output-cap", type=int, default=1200)
     parser.add_argument("--resume", help="Existing run directory with progress.json")
+    parser.add_argument(
+        "--run-id",
+        help="Fixed run ID for reproducible batch experiments",
+        )
     args = parser.parse_args()
 
     if not args.resume:
