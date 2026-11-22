@@ -1,0 +1,109 @@
+{
+  "protocol_id": "capstone-main-v1",
+  "decision_date": "2026-11-22",
+  "status": "Experimental choices frozen; evaluator release checks required before main data collection",
+  "research_question": "Given limited computational resources, when should an AI coding system generate a new solution versus repair its existing solution?",
+  "benchmark": {
+    "repository": "livecodebench/code_generation_lite",
+    "config": "v6",
+    "file": "test6.jsonl",
+    "revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+    "language": "Python 3",
+    "supported_case_format": "stdin",
+    "final_selection": {
+      "seed": 20261123,
+      "size": 30,
+      "difficulty_counts": { "easy": 8, "medium": 12, "hard": 10 },
+      "sampling_rule": "Random sample from eligible unused problems by difficulty after deterministic ID sort; freeze IDs before API calls",
+      "excluded_question_ids": [
+        "abc387_b",
+        "abc387_c",
+        "abc397_a",
+        "abc390_d",
+        "abc388_d",
+        "arc193_d",
+        "abc393_d",
+        "abc390_b",
+        "abc398_a",
+        "abc393_b",
+        "abc392_b",
+        "abc395_b",
+        "abc400_d",
+        "abc395_c",
+        "abc399_d",
+        "abc400_b",
+        "abc399_b",
+        "abc391_b",
+        "abc398_b",
+        "abc389_d",
+        "arc194_a",
+        "arc195_a",
+        "abc388_c",
+        "abc391_e",
+        "abc397_f",
+        "abc398_g",
+        "arc193_b"
+      ]
+    }
+  },
+  "model": {
+    "provider": "OpenRouter",
+    "model_id": "openai/gpt-4.1-2025-04-14",
+    "temperature": 0.7,
+    "output_cap_tokens_per_request": 1200,
+    "language": "Python 3",
+    "prompt_and_model_version_policy": "Do not alter during the main experiment; log provider response and usage"
+  },
+  "experimental_design": {
+    "paired_trials_per_problem": 3,
+    "total_planned_paired_trials": 90,
+    "inference_token_budget_per_strategy": 4000,
+    "budget_includes": [
+      "shared_initial_generation",
+      "all_request_input_tokens",
+      "all_request_output_tokens",
+      "repair_feedback_in_prompt",
+      "explanatory_generated_text"
+    ],
+    "equal_budget_meaning": "Equal maximum allowance, not necessarily equal actual consumption",
+    "shared_initial": true,
+    "strategy_A": "Independent sampling from fresh prompts with no prior candidate or test feedback in generation prompt",
+    "strategy_B": "Test-guided refinement of the most recently generated candidate using its public-test feedback",
+    "max_additional_generations": 2,
+    "public_selection": "Maximum number of public tests passed; earliest candidate wins ties",
+    "early_stop": "Stop that strategy on all-public-tests-pass; both stop if shared initial passes all public tests",
+    "hidden_test_isolation": "No hidden test results or cases supplied to candidate generation, selection, or repair",
+    "incomplete_run_policy": "Checkpoint and resume with unchanged protocol; do not count partial trials as complete successes or failures"
+  },
+  "metrics": {
+    "primary": "Full hidden-test correctness per paired trial (all available hidden tests pass)",
+    "secondary": [
+      "Partial hidden-test pass count",
+      "Total actual inference tokens",
+      "Public-test pass count",
+      "Additional generations",
+      "Elapsed time",
+      "Initial-public-failure subset"
+    ],
+    "planned_analysis": "Paired outcome counts (both success, sampling only, refinement only, neither), paired difference with uncertainty interval, discordant-pair exact test if informative; difficulty and initial-public-failure subsets exploratory"
+  },
+  "local_evaluator": {
+    "docker": true,
+    "network": "disabled",
+    "read_only": true,
+    "memory_mb": 256,
+    "cpus": 1,
+    "pids_limit": 64,
+    "outer_docker_wall_timeout_seconds": 15,
+    "inner_python_wall_timeout_seconds": 6,
+    "known_limitation": "Current SIGALRM timer runs in main Python thread, potentially not stopping worker-thread solution code. Validate or replace with process-level timeout before main data collection. Custom judge is not assumed equivalent to official LiveCodeBench."
+  },
+  "pre_main_release_checks": [
+    "Validate process-wide execution timeout including threaded solutions",
+    "Validate controller enforces and logs actual provider-reported token totals and truncations",
+    "Ensure final chosen solution hash matches hidden-evaluated file",
+    "Commit complete prompt, evaluator, controller, and config sources; record commit SHA",
+    "Freeze untouched main question IDs and verify stdin-compatible test cases",
+    "Do not use development/pilot problems in main dataset"
+  ]
+}

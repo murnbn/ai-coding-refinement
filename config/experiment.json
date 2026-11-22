@@ -1,6 +1,6 @@
 {
   "project": "ai-coding-refinement",
-  "model": "openai/gpt-4o-2024-08-06",
+  "model": "openai/gpt-4.1-2025-04-14",
   "dataset": "livecodebench/code_generation_lite",
   "dataset_revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
   "language": "python",
@@ -9,5 +9,8 @@
   "main_problems": 30,
   "trials_per_problem": 3,
   "token_budget": null,
-  "strategies": ["independent_sampling", "test_guided_refinement"]
+  "strategies": [
+    "independent_sampling",
+    "test_guided_refinement"
+  ]
 }
