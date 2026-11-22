@@ -127,21 +127,16 @@ def run_test(case):
         f"type=bind,src={SOLUTION.resolve()},"
         "dst=/work/solution.py,readonly",
         
+        
         IMAGE,
-        "python", "-B", "-c", #This runs the generated program with an internal timer after Python has started inside Docker.
-        (
-            "import runpy, signal, sys\n"
-            "sys.path.insert(0, '/work')\n"
-            "class LimitExceeded(Exception): pass\n"
-            "def abort(signum, frame): raise LimitExceeded()\n"
-            "signal.signal(signal.SIGALRM, abort)\n"
-            "signal.setitimer(signal.ITIMER_REAL, 6)\n"
-            "try:\n"
-            "    runpy.run_path('/work/solution.py', run_name='__main__')\n"
-            "except LimitExceeded:\n"
-            "    sys.stderr.write('CAPSTONE_TIME_LIMIT_EXCEEDED\\n')\n"
-            "    sys.exit(124)\n"
-        ),
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=1s",
+        "6s",
+        "python",
+        "-B",
+        "/work/solution.py",
+
 
     ]
 
@@ -165,19 +160,21 @@ def run_test(case):
         return {
             "status": "timeout",
             "actual": "",
-            "stderr": "Execution timed out",
+            "stderr": "DOCKER_OUTER_TIMEOUT: 15-second wall limit exceeded",
         }
 
     expected = case["output"].strip()
     actual = result.stdout.strip()
 
-    if (
-            result.returncode == 124
-            and "CAPSTONE_TIME_LIMIT_EXCEEDED" in result.stderr
-        ):
-            status = "timeout"
+    if result.returncode in (124, 137):
+        status = "timeout"
+        result.stderr = (
+            (result.stderr or "").rstrip()
+            + "\nCAPSTONE_TIME_LIMIT_EXCEEDED"
+        )
     elif result.returncode != 0:
         status = "runtime_error"
+
     elif outputs_match(actual, expected):
         status = "passed"
     else:
