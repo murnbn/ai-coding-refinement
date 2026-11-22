@@ -76,3 +76,56 @@ Break ties using the earliest candidate.
 Provide empirical evidence comparing independent
 sampling and test-guided code refinement under an
 equal maximum inference-token budget.
+
+## 11.18
+
+Experiment 001 — Single-Solution Validation
+
+Problem: abc387_c — Snake Numbers (Medium)
+
+Model: qwen/qwen-2.5-coder-32b-instruct
+
+Generation: 345 input tokens, 149 output tokens
+
+Observation: The generated solution contains an apparent Python syntax error and an inefficient brute-force approach.
+
+Testing:
+Problem: abc387_c
+Public tests: 3
+
+Running public test 1...
+Status: runtime_error
+Error: File "/work/solution.py", line 12
+count += 1return count
+^
+SyntaxError: invalid decimal literal
+
+Running public test 2...
+Status: runtime_error
+Error: File "/work/solution.py", line 12
+count += 1return count
+^
+SyntaxError: invalid decimal literal
+
+Running public test 3...
+Status: runtime_error
+Error: File "/work/solution.py", line 12
+count += 1return count
+^
+SyntaxError: invalid decimal literal
+
+--- Final Summary ---
+Public tests passed: 0/3
+Saved: public_test_results.json
+
+Purpose: Verify that our testing framework can detect invalid AI-generated solutions.
+
+EXCLUDED_PROBLEMS = [
+"abc387_b",
+"abc387_c",
+"abc397_a",
+"abc390_d",
+"abc388_d",
+"arc193_d",
+"abc393_d",
+]

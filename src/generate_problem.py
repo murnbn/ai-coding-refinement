@@ -7,6 +7,7 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 from huggingface_hub import hf_hub_download
+from src.code_extraction import extract_python_code
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
@@ -20,10 +21,10 @@ config = json.loads(
     (ROOT / "config/experiment.json").read_text()
 )
 
-MODEL = config["model"]
+MODEL = os.getenv("TEST_MODEL", config["model"])
 DATASET = config["dataset"]
 REVISION = config["dataset_revision"]
-PROBLEM_ID = "abc387_c"
+PROBLEM_ID = os.getenv("TEST_PROBLEM_ID", "abc387_c")
 
 # 1. Load the dataset from the fixed revision
 print("Loading benchmark...")
@@ -92,7 +93,7 @@ if not isinstance(content, str) or not content.strip():
     raise RuntimeError("Model returned empty content")
 
 # 4. Extract code
-code = content.strip()
+code = extract_python_code(content)
 lines = code.splitlines()
 
 if (
@@ -103,7 +104,14 @@ if (
     code = "\n".join(lines[1:-1])
 
 # 5. Save generated code and metadata
-output_dir = ROOT / "results" / PROBLEM_ID
+safe_model = MODEL.replace("/", "__")
+
+output_dir = (
+    ROOT / "results"
+    / "model_checks"
+    / safe_model
+    / PROBLEM_ID
+)
 output_dir.mkdir(parents=True, exist_ok=True)
 
 (output_dir / "solution.py").write_text(
@@ -131,6 +139,10 @@ metadata = {
 
 (output_dir / "metadata.json").write_text(
     json.dumps(metadata, indent=2),
+    encoding="utf-8",
+)
+(output_dir / "raw_response.txt").write_text(
+    content,
     encoding="utf-8",
 )
 

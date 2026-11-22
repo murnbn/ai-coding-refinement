@@ -45,3 +45,33 @@ print("\n--- Available Fields ---")
 print(list(problem.keys()))
 
 print("\nDataset inspection successful!")
+
+from collections import Counter
+
+print("\n--- Dataset Difficulty Distribution ---")
+
+difficulty_counts = Counter()
+examples = {}
+
+with open(file_path, "r", encoding="utf-8") as f:
+    for line in f:
+        problem = json.loads(line)
+
+        difficulty = problem["difficulty"].lower()
+        difficulty_counts[difficulty] += 1
+
+        if difficulty not in examples:
+            examples[difficulty] = {
+                "id": problem["question_id"],
+                "title": problem["question_title"]
+            }
+
+print("Total problems:", sum(difficulty_counts.values()))
+
+for difficulty in ["easy", "medium", "hard"]:
+    print(f"\n{difficulty.upper()}:")
+    print("Count:", difficulty_counts[difficulty])
+
+    if difficulty in examples:
+        print("Example ID:", examples[difficulty]["id"])
+        print("Title:", examples[difficulty]["title"])
