@@ -1,0 +1,13 @@
+problem_id,difficulty,initial_public_passed,initial_public_total,initial_failed_public,sampling_hidden_passed,refinement_hidden_passed,sampling_success,refinement_success,sampling_tokens,refinement_tokens
+abc400_b,easy,4,4,False,40,40,True,True,427,427
+abc399_b,easy,0,4,True,0,0,False,False,3879,2774
+abc391_b,easy,0,2,True,0,40,False,True,3444,2418
+abc398_b,medium,4,4,False,31,31,False,False,536,536
+abc389_d,medium,3,3,False,25,25,False,False,916,916
+arc194_a,medium,0,3,True,10,0,False,False,3467,3493
+arc195_a,medium,3,3,False,39,39,False,False,1089,1089
+abc388_c,medium,0,3,True,0,0,False,False,3516,3529
+abc391_e,hard,0,2,True,13,13,False,False,3879,3394
+abc397_f,hard,1,2,True,9,13,False,False,3879,2891
+abc398_g,hard,0,3,True,0,0,False,False,3879,3309
+arc193_b,hard,0,2,True,0,0,False,False,3879,2981
