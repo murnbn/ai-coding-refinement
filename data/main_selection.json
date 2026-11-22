@@ -1,0 +1,185 @@
+{
+  "dataset_revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+  "seed": 20261123,
+  "excluded_problem_ids": [
+    "abc387_b",
+    "abc387_c",
+    "abc388_c",
+    "abc388_d",
+    "abc389_d",
+    "abc390_b",
+    "abc390_d",
+    "abc391_b",
+    "abc391_e",
+    "abc392_b",
+    "abc393_b",
+    "abc393_d",
+    "abc395_b",
+    "abc395_c",
+    "abc397_a",
+    "abc397_f",
+    "abc398_a",
+    "abc398_b",
+    "abc398_g",
+    "abc399_b",
+    "abc399_d",
+    "abc400_b",
+    "abc400_d",
+    "arc193_b",
+    "arc193_d",
+    "arc194_a",
+    "arc195_a"
+  ],
+  "problems": [
+    {
+      "problem_id": "abc400_a",
+      "title": "ABC400 Party",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc388_b",
+      "title": "Heavy Snake",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc399_a",
+      "title": "Hamming Distance",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc393_a",
+      "title": "Poisonous Oyster",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc388_a",
+      "title": "?UPC",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc396_a",
+      "title": "Triple Four",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc391_a",
+      "title": "Lucky Direction",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc394_a",
+      "title": "22222",
+      "difficulty": "easy"
+    },
+    {
+      "problem_id": "abc399_c",
+      "title": "Make it Forest",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc392_c",
+      "title": "Bib",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc390_c",
+      "title": "Paint to make a rectangle",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc398_c",
+      "title": "Uniqueness",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc391_d",
+      "title": "Gravity",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "arc192_a",
+      "title": "ARC Arc",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc396_c",
+      "title": "Buy Balls",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc394_c",
+      "title": "Debug",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc394_d",
+      "title": "Colorful Bracket Sequence",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc400_c",
+      "title": "2^a b^2",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc397_b",
+      "title": "Ticket Gate Log",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "arc191_a",
+      "title": "Replace Digits",
+      "difficulty": "medium"
+    },
+    {
+      "problem_id": "abc396_e",
+      "title": "Min of Restricted Sum",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "abc399_e",
+      "title": "Replace",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "arc194_b",
+      "title": "Minimum Cost Sort",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "abc395_f",
+      "title": "Smooth Occlusion",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "abc388_f",
+      "title": "Dangerous Sugoroku",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "abc388_g",
+      "title": "Simultaneous Kagamimochi 2",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "abc394_f",
+      "title": "Alkane",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "arc195_d",
+      "title": "Swap and Erase",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "abc399_f",
+      "title": "Range Power Sum",
+      "difficulty": "hard"
+    },
+    {
+      "problem_id": "arc191_c",
+      "title": "A^n",
+      "difficulty": "hard"
+    }
+  ]
+}
