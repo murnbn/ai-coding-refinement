@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Computer science capstone: should an AI coding agent repair failing code or generate a new solution?" />
+    <title>Repair or Restart?</title>
+    <script type="module" crossorigin>(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();function e({update:e,notify:t,unwatched:n}){return{link:r,unlink:i,propagate:a,checkDirty:o,shallowPropagate:s};function r(e,t,n){let r=t.depsTail;if(r!==void 0&&r.dep===e)return;let i=r===void 0?t.deps:r.nextDep;if(i!==void 0&&i.dep===e){i.version=n,t.depsTail=i;return}let a=e.subsTail;if(a!==void 0&&a.version===n&&a.sub===t)return;let o=t.depsTail=e.subsTail={version:n,dep:e,sub:t,prevDep:r,nextDep:i,prevSub:a,nextSub:void 0};i!==void 0&&(i.prevDep=o),r===void 0?t.deps=o:r.nextDep=o,a===void 0?e.subs=o:a.nextSub=o}function i(e,t=e.sub){let r=e.dep,i=e.prevDep,a=e.nextDep,o=e.nextSub,s=e.prevSub;return a===void 0?t.depsTail=i:a.prevDep=i,i===void 0?t.deps=a:i.nextDep=a,o===void 0?r.subsTail=s:o.prevSub=s,s===void 0?(r.subs=o)===void 0&&n(r):s.nextSub=o,a}function a(e){let n=e.nextSub,r;e:do{let i=e.sub,a=i.flags;if(a&60?a&12?a&4?!(a&48)&&c(e,i)?(i.flags=a|40,a&=1):a=0:i.flags=a&-9|32:a=0:i.flags=a|32,a&2&&t(i),a&1){let t=i.subs;if(t!==void 0){let i=(e=t).nextSub;i!==void 0&&(r={value:n,prev:r},n=i);continue}}if((e=n)!==void 0)n=e.nextSub;else{for(;r!==void 0;)if(e=r.value,r=r.prev,e!==void 0){n=e.nextSub;continue e}break}}while(1)}function o(t,n){let r,i=0,a=!1;e:do{let o=t.dep,c=o.flags;if(n.flags&16)a=!0;else if((c&17)==17){if(e(o)){let e=o.subs;e.nextSub!==void 0&&s(e),a=!0}}else if((c&33)==33){(t.nextSub!==void 0||t.prevSub!==void 0)&&(r={value:t,prev:r}),t=o.deps,n=o,++i;continue}if(!a){let e=t.nextDep;if(e!==void 0){t=e;continue}}for(;i--;){let i=n.subs,o=i.nextSub!==void 0;if(o?(t=r.value,r=r.prev):t=i,a){if(e(n)){o&&s(i),n=t.sub;continue}a=!1}else n.flags&=-33;n=t.sub;let c=t.nextDep;if(c!==void 0){t=c;continue e}}return a}while(1)}function s(e){do{let n=e.sub,r=n.flags;(r&48)==32&&(n.flags=r|16,(r&6)==2&&t(n))}while((e=e.nextSub)!==void 0)}function c(e,t){let n=t.depsTail;for(;n!==void 0;){if(n===e)return!0;n=n.prevDep}return!1}}function t(e,t,n){let r=typeof e==`object`,i=r?e:void 0;return{next:(r?e.next:e)?.bind(i),error:(r?e.error:t)?.bind(i),complete:(r?e.complete:n)?.bind(i)}}var n=[],r=0,{link:i,unlink:a,propagate:o,checkDirty:s,shallowPropagate:c}=e({update(e){return e._update()},notify(e){n[u++]=e,e.flags&=-3},unwatched(e){e.depsTail!==void 0&&(e.depsTail=void 0,e.flags=17,p(e))}}),l=0,u=0,d,f=0;function p(e){let t=e.depsTail,n=t===void 0?e.deps:t.nextDep;for(;n!==void 0;)n=a(n,e)}function ee(){if(!(f>0)){for(;l<u;){let e=n[l];n[l++]=void 0,e.notify()}l=0,u=0}}function te(e,n){let a=typeof e==`function`,l=e,u={_snapshot:a?void 0:e,subs:void 0,subsTail:void 0,deps:void 0,depsTail:void 0,flags:+!a,get(){return d!==void 0&&i(u,d,r),u._snapshot},subscribe(e){let n=t(e),r={current:!1},i=m(()=>{u.get(),r.current?(d=void 0,n.next?.(u._snapshot)):r.current=!0});return{unsubscribe:()=>{i.stop()}}},_update(e){let t=d,i=n?.compare??Object.is;if(a)d=u,++r,u.depsTail=void 0;else if(e===void 0)return!1;a&&(u.flags=5);try{let t=u._snapshot,n=typeof e==`function`?e(t):e===void 0&&a?l(t):e;return t===void 0||!i(t,n)?(u._snapshot=n,!0):!1}finally{d=t,a&&(u.flags&=-5),p(u)}}};return a?(u.flags=17,u.get=function(){let e=u.flags;if(e&16||e&32&&s(u.deps,u)){if(u._update()){let e=u.subs;e!==void 0&&c(e)}}else e&32&&(u.flags=e&-33);return d!==void 0&&i(u,d,r),u._snapshot}):u.set=function(e){if(u._update(e)){let e=u.subs;e!==void 0&&(o(e),c(e),ee())}},u}function m(e){let t=()=>{let t=d;d=n,++r,n.depsTail=void 0,n.flags=6;try{return e()}finally{d=t,n.flags&=-5,p(n)}},n={deps:void 0,depsTail:void 0,subs:void 0,subsTail:void 0,flags:6,notify(){let e=this.flags;e&16||e&32&&s(this.deps,this)?t():this.flags=2},stop(){this.flags=0,this.depsTail=void 0,p(this)}};return t(),n}var h=class{constructor(e,t){this.atom=te(e),this.get=this.get.bind(this),this.setState=this.setState.bind(this),this.subscribe=this.subscribe.bind(this),t&&(this.actions=t(this))}setState(e){this.atom.set(e)}get state(){return this.atom.get()}get(){return this.state}subscribe(e){return this.atom.subscribe(t(e))}},g={repair:{title:`Case A · abc399_f / main-t02`,summary:`The initial Python program passed 2/3 public tests. The saved repair passed 3/3 public tests and 40/40 hidden tests. Sampling was 9/40 hidden.`,files:[{label:`Initial · failed public test`,name:`abc399_f_initial.py`,scores:`Public: 2/3 · Initial output`,note:`The incorrect inverse-factorial calculation is highlighted. It made combinations incorrect for some inputs.`,highlight:[`invfact[i] = inv[i] * fact[i-1] % MOD`,`inv[i-1] = inv[i] * i % MOD`],code:`import sys
+
+MOD = 998244353
+
+def main():
+    import sys
+    import threading
+
+    def solve():
+        import sys
+
+        sys.setrecursionlimit(1 << 25)
+        N, K = map(int, sys.stdin.readline().split())
+        A = list(map(int, sys.stdin.readline().split()))
+
+        # Precompute prefix sums
+        S = [0] * (N + 1)
+        for i in range(N):
+            S[i + 1] = (S[i] + A[i]) % MOD
+
+        # Precompute factorials and inverse factorials
+        max_n = K
+        fact = [1] * (max_n + 1)
+        inv = [1] * (max_n + 1)
+        invfact = [1] * (max_n + 1)
+        for i in range(1, max_n + 1):
+            fact[i] = fact[i - 1] * i % MOD
+        inv[max_n] = pow(fact[max_n], MOD - 2, MOD)
+        for i in range(max_n, 0, -1):
+            invfact[i] = inv[i] * fact[i-1] % MOD
+            inv[i-1] = inv[i] * i % MOD
+
+        def comb(n, k):
+            if k < 0 or k > n:
+                return 0
+            return fact[n] * invfact[k] % MOD * invfact[n - k] % MOD
+
+        # Precompute prefix sums of powers
+        # powsum[d][i]: sum_{j=1}^{i} A[j-1]^d
+        powsum = [ [0] * (N + 1) for _ in range(K + 1) ]
+        for d in range(1, K + 1):
+            for i in range(1, N + 1):
+                powsum[d][i] = (powsum[d][i - 1] + pow(A[i - 1], d, MOD)) % MOD
+
+        ans = 0
+
+        # For each subarray sum, I can use Newton's binomial formula:
+        # (sum_{i=l}^r A_i)^K = sum_{d=0}^K binom(K, d) * S_{l-1}^{K-d} * (S_r - S_{l-1})^d
+        # But more simply, I can iterate over all subarrays and calculate (S_r - S_{l-1})^K
+        # But O(N^2) is too slow.
+
+        # I use the fact that sum_{l<=r} (S_r - S_{l-1})^K
+        # = sum_{0<=l<r<=N} (S_r - S_l)^K
+        # = sum_{d=0}^K (-1)^{K-d} * binom(K, d) * (sum_{0<=l<r<=N} S_r^d * S_l^{K-d})
+
+        # Precompute S^d for d=0..K, pos=0..N
+        S_pow = [[1] * (N + 1) for _ in range(K + 1)]
+        for d in range(1, K + 1):
+            for i in range(N + 1):
+                S_pow[d][i] = S_pow[d - 1][i] * S[i] % MOD
+
+        # For each d, compute:
+        # sum_{0 <= l <= N-1} S_l^{K-d}
+        # sum_{1 <= r <= N} S_r^d
+        # For each d in 0..K, S_r^d * sum_{l=0}^{r-1} S_l^{K-d}
+        # So, precompute prefix sums of S_l^{K-d}
+        prefix = [ [0] * (N + 2) for _ in range(K + 1) ]
+        for pd in range(K + 1):
+            for i in range(N + 1):
+                prefix[pd][i + 1] = (prefix[pd][i] + S_pow[pd][i]) % MOD
+
+        for d in range(K + 1):
+            sign = 1 if (K - d) % 2 == 0 else MOD - 1
+            c = comb(K, d)
+            # S_r^d * sum_{l=0}^{r-1} S_l^{K-d} for r=1..N
+            for r in range(1, N + 1):
+                temp = S_pow[d][r] * prefix[K - d][r] % MOD
+                ans = (ans + sign * c % MOD * temp) % MOD
+
+        print(ans % MOD)
+
+    threading.Thread(target=solve).start()
+
+if __name__ == "__main__":
+    main()
+`},{label:`Repair · fully correct`,name:`abc399_f_refinement_1.py`,scores:`Public: 3/3 · Hidden: 40/40`,note:`The repair computes inverse factorials from the last factorial and works backward using the correct recurrence.`,highlight:[`invfact[max_n] = pow(fact[max_n], MOD - 2, MOD)`,`invfact[i - 1] = invfact[i] * i % MOD`],code:`import sys
+
+MOD = 998244353
+
+def main():
+    import sys
+    import threading
+
+    def solve():
+        N, K = map(int, sys.stdin.readline().split())
+        A = list(map(int, sys.stdin.readline().split()))
+
+        # Precompute prefix sums
+        S = [0] * (N + 1)
+        for i in range(N):
+            S[i + 1] = (S[i] + A[i]) % MOD
+
+        # Precompute factorials and inverse factorials up to K
+        max_n = K
+        fact = [1] * (max_n + 1)
+        invfact = [1] * (max_n + 1)
+        for i in range(1, max_n + 1):
+            fact[i] = fact[i - 1] * i % MOD
+        invfact[max_n] = pow(fact[max_n], MOD - 2, MOD)
+        for i in range(max_n, 0, -1):
+            invfact[i - 1] = invfact[i] * i % MOD
+
+        def comb(n, k):
+            if k < 0 or k > n:
+                return 0
+            return fact[n] * invfact[k] % MOD * invfact[n - k] % MOD
+
+        # Precompute S^d for d=0..K, pos=0..N
+        S_pow = [[1] * (N + 1) for _ in range(K + 1)]
+        for d in range(1, K + 1):
+            for i in range(N + 1):
+                S_pow[d][i] = S_pow[d - 1][i] * S[i] % MOD
+
+        # Precompute prefix sums of S_l^{K-d}
+        prefix = [ [0] * (N + 2) for _ in range(K + 1) ]
+        for pd in range(K + 1):
+            for i in range(N + 1):
+                prefix[pd][i + 1] = (prefix[pd][i] + S_pow[pd][i]) % MOD
+
+        ans = 0
+        for d in range(K + 1):
+            sign = 1 if (K - d) % 2 == 0 else MOD - 1
+            c = comb(K, d)
+            for r in range(1, N + 1):
+                temp = S_pow[d][r] * prefix[K - d][r] % MOD
+                ans = (ans + sign * c % MOD * temp) % MOD
+
+        # Correction: subtract the overcounted (l = r) terms
+        # For subarrays of length 0 (l=r), sum is always 0^K (0 if K>=1)
+        # But my method is correct as is, since l<r in the transformation.
+        # However, the original sum is over 1 <= l <= r <= N (inclusive).
+        # My method counts all subarrays (l<r), and the (l=r) (length=1) are included as (S_r - S_{r-1})^K = A[r-1]^K
+        # So, I are correct.
+
+        print(ans % MOD)
+
+    threading.Thread(target=solve).start()
+
+if __name__ == "__main__":
+    main()
+`}]},restart:{title:`Case B · abc394_c / main-t05`,summary:`The initial algorithm passed 2/3 public tests. Sampling produced a new solution with 3/3 public and 40/40 hidden tests. The original refinement final result was 39/40 hidden.`,files:[{label:`Initial · failed public test`,name:`abc394_c_initial.py`,scores:`Public: 2/3 · Initial output`,note:`The original code incorrectly assumed that replacing WA with AC would not create a new WA to its left.`,highlight:[`# Since each replacement does not create overlapping`,`if S[i] == 'A' and stack and stack[-1] == 'W':`],code:`S = input()
+
+# Since each replacement does not create overlapping new "WA" substrings,
+# I can process the string in one left-to-right pass with a stack.
+
+stack = []
+
+i = 0
+n = len(S)
+
+while i < n:
+    if S[i] == 'A' and stack and stack[-1] == 'W':
+        # Found "WA", replace leftmost one with "AC"
+        stack.pop()       # remove 'W'
+        stack.append('A') # add 'A' (from 'WA' -> 'AC')
+        stack.append('C') # add 'C'
+        i += 1            # skip current 'A'
+    else:
+        stack.append(S[i])
+        i += 1
+
+print(''.join(stack))
+`},{label:`Fresh generation · fully correct`,name:`abc394_c_sampling_1.py`,scores:`Public: 3/3 · Hidden: 40/40`,note:`After replacing WA with AC, the code steps left and checks again. This prevents newly created WA patterns from being missed.`,highlight:[`if i > 0:`,`i -= 1`],code:`S = input().strip()
+S = list(S)
+i = 0
+n = len(S)
+while i < n - 1:
+    if S[i] == 'W' and S[i+1] == 'A':
+        S[i], S[i+1] = 'A', 'C'
+        # After replacement, check for overlapping 'WA' to the left
+        if i > 0:
+            i -= 1
+        else:
+            i += 1
+    else:
+        i += 1
+print(''.join(S))
+`}]},"public-hidden":{title:`Public vs hidden · abc397_b / main-t05`,summary:`The initial code passed 2/3 public tests. Both final strategies then passed 3/3 public tests—but sampling passed only 16/40 hidden tests while refinement passed 40/40.`,files:[{label:`Initial · failed public test`,name:`abc397_b_initial.py`,scores:`Public: 2/3 · Initial output`,note:`The initial implementation only tries a limited target length and incorrectly assumes that the original text must fit.`,highlight:[`for total_length in [n if n % 2 == 0 else n + 1]:`,`min_insertions = min(min_insertions, insertions)`],code:`S = input().strip()
+n = len(S)
+# I can insert characters, so let's try to align S to the pattern "ioioio..."
+# Try matching S to the pattern, counting mismatches, and count insertions for length parity
+
+min_insertions = float('inf')
+
+# The final string must be of even length,
+# So possible final lengths: n (if n even), n+1 (if n odd)
+# For each, simulate matching S to the pattern
+
+for total_length in [n if n % 2 == 0 else n + 1]:
+    # The pattern of length total_length
+    pattern = ''.join('i' if i % 2 == 0 else 'o' for i in range(total_length))
+    # Let's try to greedily match S into the pattern, counting mismatches (insertions needed)
+    i = 0  # pointer in S
+    j = 0  # pointer in pattern
+    insertions = 0
+    while j < total_length:
+        if i < n and S[i] == pattern[j]:
+            i += 1
+            j += 1
+        else:
+            # Insert pattern[j] here
+            insertions += 1
+            j += 1
+    # If I haven't used up all of S, that means the pattern isn't long enough,
+    # but since I always extend to n or n+1, it's fine.
+    min_insertions = min(min_insertions, insertions)
+
+print(min_insertions)
+`},{label:`Sampling · hidden failures`,name:`abc397_b_sampling_1.py`,scores:`Public: 3/3 · Hidden: 16/40`,note:`This candidate passed all three public examples, but failed many unseen inputs. A public-test pass was not enough to establish correctness.`,highlight:[],code:`S = input().strip()
+n = len(S)
+insertions = 0
+for i in range(n):
+    expected = 'i' if i % 2 == 0 else 'o'
+    if S[i] != expected:
+        insertions += 1
+
+# After correcting, total length = n + insertions.
+# Need to ensure final length is even.
+final_length = n + insertions
+if final_length % 2 != 0:
+    insertions += 1
+
+print(insertions)
+`},{label:`Refinement · fully correct`,name:`abc397_b_refinement_1.py`,scores:`Public: 3/3 · Hidden: 40/40`,note:`This candidate also passed all public examples, but generalized successfully across all 40 available hidden tests.`,highlight:[],code:`S = input().strip()
+n = len(S)
+
+min_insertions = float('inf')
+
+# Try all possible alignments of S in the pattern
+# The pattern is "ioioioio..." of even length at least n
+for total_length in range(n, n + 101):  # At most 100 insertions needed
+    if total_length % 2 != 0:
+        continue  # Only even lengths allowed
+
+    pattern = ''.join('i' if i % 2 == 0 else 'o' for i in range(total_length))
+
+    # DP: dp[i][j] = min insertions to match S[i:] to pattern[j:]
+    # i: position in S, j: position in pattern
+    # dp[n][*] = remaining length of pattern
+    dp = [[float('inf')] * (total_length + 1) for _ in range(n + 1)]
+    for j in range(total_length + 1):
+        dp[n][j] = total_length - j  # insert all remaining pattern chars
+
+    for i in range(n - 1, -1, -1):
+        for j in range(total_length - 1, -1, -1):
+            if S[i] == pattern[j]:
+                dp[i][j] = dp[i+1][j+1]  # match, advance both
+            dp[i][j] = min(dp[i][j], 1 + dp[i][j+1])  # insert at pattern[j], advance pattern
+
+    min_insertions = min(min_insertions, dp[0][0])
+
+print(min_insertions)
+`}]}},_=[[`question`,`question`],[`journey`,`journey`],[`method`,`method`],[`budget`,`budget`],[`cases`,`cases`],[`results`,`results`],[`evidence`,`evidence`],[`feedback`,`feedback`],[`conclusion`,`conclusion`],[`explain`,`terms`],[`quiz`,`quiz`]],v=[[`The idea`,`Can AI improve its own code?`,`Compare a fresh solution with a fix, under a defined success measure and compute limit.`,`Focused on one decision: when is a repair worth its cost?`],[`Failed prototype`,`My first model outputs did not work.`,`In one pilot, Qwen 2.5 Coder repeatedly produced malformed code such as “count += 1return count”.`,`Checked model output quality and improved public-test validation.`],[`Rebuild`,`Reliable results need reliable tools.`,`Reset the repository, improved the test runner and output comparison, and chose a fixed GPT-4.1 version.`,`Saved prompts, code, tokens, test outcomes, file hashes and checkpoints.`],[`Freeze rules`,`Both strategies need the same start.`,`Pinned a LiveCodeBench revision, selected 30 problems and shared the initial solution within each pair.`,`Public tests select solutions; hidden tests only evaluate.`],[`First 90 trials`,`Refinement led, but not by much.`,`Three runs per problem: sampling solved 48/90, refinement 51/90.`,`Needed more repetitions and an uncertainty analysis.`],[`Expand to 150`,`More trials, smaller lead.`,`Two more runs per problem. The new 60 tied at 35 each; totals reached 83 vs 86 of 150.`,`The +2.0 pp lead stayed statistically inconclusive.`],[`Experiment 2`,`Could shorter feedback help?`,`Repairs often used more tokens, so I compared detailed and compact failure reports on 63 trials.`,`Original solved 9/63, compact 6/63. No demonstrated benefit.`],[`Conclusion`,`Neither strategy always wins.`,`Some repairs fixed precise errors; some fresh generations escaped flawed assumptions.`,`Next idea (untested): a controller that chooses to stop, repair or restart.`]],y={all:{label:`All 150`,n:150,s:83,r:86,note:`Refinement +2.00 pp. Not statistically conclusive.`},first:{label:`First 90`,n:90,s:48,r:51,note:`Refinement +3.33 pp. Too little evidence for a winner.`},later:{label:`Added 60`,n:60,s:35,r:35,note:`An exact tie.`},eligible:{label:`Initial failures`,n:63,s:6,r:9,note:`Subgroup where another attempt was possible. Not 63 independent problems.`}},ne=[[`Easy`,40,40,40],[`Medium`,60,37,38],[`Hard`,50,6,8]],b=[{id:`repair`,tag:`abc399_f · trial 02`,title:`A tricky math calculation`,bug:`Incorrect inverse-factorial calculation.`,sampling:9,refinement:40,why:`The repair fixed a specific math error. The underlying approach was worth keeping.`},{id:`restart`,tag:`abc394_c · trial 05`,title:`A repeated string replacement`,bug:`Missed patterns created by its own replacements.`,sampling:40,refinement:39,why:`A fresh solution handled repeated replacements. Restarting escaped a flawed approach.`}],x=[[`LiveCodeBench`,`A benchmark of real programming problems. This project used its frozen code_generation_lite v6 dataset and provided test cases.`],[`AtCoder`,`A competitive-programming platform. Published problem sample inputs and outputs are the public examples for AtCoder tasks in this study.`],[`Public test`,`A known input and expected output used by the local runner to check candidate code. Failed cases can be included in a repair prompt.`],[`Hidden test`,`An evaluation case withheld from the model and solution-selection step. Results are checked only after the final candidate is chosen.`],[`Expected vs actual output`,`Expected output is the benchmark answer; actual output is what the AI-generated program prints. A mismatch gives a wrong-answer result.`],[`Automatic feedback`,`A report assembled by the Python runner from public-test failures; no human manually diagnoses or rewrites the code.`],[`Prompt`,`The task instructions and context sent to a language model. A repair prompt includes previous code and failure feedback.`],[`Initial solution`,`The first code generated for a trial, shared by both strategies within that same paired comparison.`],[`Repair / test-guided refinement`,`Ask the AI to revise previous code using public-test feedback. Here it could generate up to two additional attempts.`],[`Restart / independent sampling`,`Ask for a fresh solution from the original task, without showing the model earlier code or failed-test feedback.`],[`Paired trial`,`One complete comparison in which repair and restart start with the exact same initial solution.`],[`Repetition`,`A separate trial on the same programming problem with a new initial generation. Five repetitions do NOT mean five repairs.`],[`30 problems vs 150 trials`,`There were 30 different tasks, each repeated five times, giving 150 paired trials with correlated results on the same task.`],[`63 eligible trials`,`The subset where the initial solution failed a public test and could therefore trigger repair or restart. These span 17 problems in Experiment 2.`],[`Full hidden-test correctness`,`The chosen solution passes every available hidden test for that task, such as 40 out of 40. Partial passes are not counted as full success.`],[`Public-test selection`,`Choose the candidate with the most public tests passed; if tied, keep the earliest. Hidden results never affect that choice.`],[`Early stopping`,`No additional model call is made once the initial solution passes every public test—even though hidden errors can remain.`],[`Token`,`A unit of model input or output text used to measure how much computation was consumed.`],[`4,000-token budget cap`,`The maximum per-arm token allowance, including the initial generation. It does not mean that each strategy uses exactly 4,000 tokens.`],[`Output cap`,`The per-generation upper limit on tokens generated as output; set to 1,200 in the main protocol.`],[`Accuracy / pass rate`,`The percentage of evaluated trials whose selected solution passed all available hidden tests.`],[`Percentage point (pp)`,`Difference between percentages: 57.3% minus 55.3% equals 2.0 percentage points, not a 2% relative increase.`],[`Confidence interval (CI)`,`A method-based range showing uncertainty around an estimated effect. The main 95% interval includes zero, so a general advantage was not established.`],[`Crosses zero`,`The interval includes no difference, allowing either direction of effect under the stated analysis; it does not prove the strategies are equal.`],[`Problem-cluster bootstrap`,`A bootstrap method that resamples entire problems, keeping the five repeated trials together rather than treating all 150 trials as independent.`],[`Statistical significance`,`Whether observed data provide sufficiently strong evidence against a specified null hypothesis; a small observed lead need not be conclusive.`],[`Difficulty`,`Benchmark task category: easy, medium or hard. Scores varied substantially by difficulty.`],[`Temperature (0.7)`,`A generation setting that permits variation in GPT-4.1 outputs; five trials on one problem can therefore produce different initial code.`],[`Stochastic generation`,`Model outputs can vary between calls, even when prompts and settings are held fixed. This matters for interpreting Experiment 2.`],[`Compact feedback`,`The exploratory second procedure: shorter plain-text failure reports, up to two cases instead of three detailed JSON cases.`],[`Generalization`,`A solution also works on inputs it was not given during generation or repair, such as hidden test cases.`],[`Overfitting to public tests`,`A program passes the visible examples while still failing unseen cases. Ten public-passing initial solutions failed hidden tests.`],[`Reproducibility`,`Saving the pinned dataset revision, model version, source commit, prompts, code, token logs and test results so methods and outputs can be checked.`],[`Adaptive controller (future work)`,`An untested proposed policy that would decide whether to repair, restart, request more tests or stop based on the error and remaining budget.`]],S=[{q:`Did each strategy use exactly 4,000 tokens?`,a:[`Yes, all tokens must be spent`,`No, 4,000 was only the maximum`,`No, refinement got a larger budget`],correct:1,why:`Same cap, different actual spending.`},{q:`Which tests could guide solution selection?`,a:[`Public only`,`Hidden only`,`Both`],correct:0,why:`Using hidden tests would leak the answer.`},{q:`Refinement 86/150, sampling 83/150. What follows?`,a:[`Refinement is always superior`,`The methods are identical`,`A small lead that is not conclusive`],correct:2,why:`The bootstrap interval includes zero.`},{q:`What happened with compact feedback?`,a:[`It clearly solved more`,`It solved fewer, with uncertain difference`,`It always used fewer tokens`],correct:1,why:`6/63 vs 9/63, and mean tokens did not fall.`},{q:`What is the main future work?`,a:[`Always repair`,`Select code using hidden tests`,`Test a repair / restart / stop controller`],correct:2,why:`It has not been implemented or evaluated.`}],C=`Capstone — Repair or Restart? Given limited computational resources, should an AI coding agent generate new code or repair its existing solution? In my 150 paired LiveCodeBench trials across 30 problems, independent sampling was fully correct in 83/150 (55.3%) and test-guided refinement in 86/150 (57.3%); the +2.0 pp refinement lead was statistically inconclusive (problem-cluster bootstrap 95% CI −1.33 to +5.33 pp). Mean tokens per trial: sampling 1,460.5, refinement 1,580.3. A 63-trial exploratory compact-feedback follow-up across 17 problems produced 9/63 (14.3%) fully correct with original feedback versus 6/63 (9.5%) with compact feedback; uncertainty included zero and compact used slightly more mean tokens. The evidence does not establish an always-better strategy. An adaptive repair/restart controller is future work, not an experimentally validated result.`,w=`repair-or-restart:v2`,T={theme:`light`,stage:0,view:`all`,budget:[1100,1300,900],guesses:{},answers:[]};function re(){try{let e={...T,...JSON.parse(localStorage.getItem(w)??`{}`)};return v[e.stage]&&y[e.view]&&e.budget.length===3&&e.answers.length<=S.length?e:T}catch{return T}}var E=new h(re()),D=e=>E.setState(t=>({...t,...e})),O=e=>document.querySelector(e),k=e=>e.replace(/[&<>"]/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`})[e]),A=e=>e.toLocaleString(`en-US`),ie=(e,t)=>(e/t*100).toFixed(1),j=(e,t)=>e.map(t).join(``),M=(e,t,n,r)=>`
+  <section id="${e}">
+    <p class="path">${String(_.findIndex(([t])=>t===e)+1).padStart(2,`0`)} <b>${e}</b></p>
+    <h2>${t}</h2>
+    ${n?`<p class="lead">${n}</p>`:``}
+    ${r}
+  </section>`,N=(e,t,n,r)=>`
+  <div class="bar ${r}"><span>${e}</span><b>${t}</b><i><em style="width:${n}%"></em></i></div>`;function P(e,t,n,r,i,a,o){let s=n=>20+(n-e)/(t-e)*560,c=Array.from({length:(t-e)/n+1},(t,r)=>e+r*n);return`<figure class="panel">
+    <svg viewBox="0 0 600 62" role="img" aria-label="${o}">
+      <line class="axis" x1="20" x2="580" y1="28" y2="28"/>
+      <line class="zero" x1="${s(0)}" x2="${s(0)}" y1="6" y2="42"/>
+      <line class="range" x1="${s(r)}" x2="${s(a)}" y1="20" y2="20"/>
+      <circle cx="${s(i)}" cy="20" r="6"/>
+      ${j(c,e=>`<text x="${s(e)}" y="57">${e>0?`+`:``}${e}</text>`)}
+    </svg>
+    <figcaption>${o}</figcaption>
+  </figure>`}var F=(e,t)=>`
+  <div class="units ${e}"><header><span>${t}</span><b id="${e}-pct"></b></header>
+  <div class="grid" id="${e}-grid"></div><small id="${e}-count"></small></div>`;O(`#app`).innerHTML=`
+<div id="progress"></div>
+<header class="top">
+  <a href="#top" class="brand">repair<i>/</i>restart</a>
+  <nav>${j(_,([e,t])=>`<a href="#${e}">${t}</a>`)}</nav>
+  <div class="tools">
+    <button data-act="theme" aria-label="Toggle light or dark theme">◐</button>
+    <button data-act="full" aria-label="Toggle fullscreen">⛶</button>
+    <button data-act="print" aria-label="Print or save as PDF">⎙</button>
+    <button data-act="reset" aria-label="Reset all interactions">↺</button>
+  </div>
+</header>
+<main id="top">
+  <section class="hero">
+    <div>
+      <p class="path">computer science capstone</p>
+      <h1>Repair <i>or</i> <em>Restart?</em></h1>
+      <p class="lead">When AI-written code fails, should the model fix it or try a new solution?</p>
+      <p class="actions"><a class="btn primary" href="#question">Explore</a><a class="btn" href="#results">See results</a></p>
+      <dl><div><dt>30</dt><dd>problems</dd></div><div><dt>150</dt><dd>paired trials</dd></div><div><dt>63</dt><dd>follow-up pairs</dd></div></dl>
+    </div>
+    <div class="terminal">
+      <header><i></i><i></i><i></i><span>agent.py · illustration</span></header>
+      <pre id="term"></pre>
+      <footer><button data-run="repair">./repair</button><button data-run="restart">./restart</button></footer>
+    </div>
+  </section>
+
+  ${M(`question`,`Two paths, one token budget`,`<strong>Research question:</strong> Given limited computational resources, when should an AI coding system try a different solution, and when should it spend those resources repairing its existing one?`,`
+    <div class="cols">
+      <article class="panel refinement"><h3>Repair · refinement</h3><p>Send the code and test feedback back. Keeps a good idea, but costs more input tokens.</p></article>
+      <article class="panel sampling"><h3>Restart · sampling</h3><p>Ask again from scratch. Cheaper context, but may repeat mistakes.</p></article>
+    </div>`)}
+
+  ${M(`journey`,`How the research evolved`,``,`
+    <div class="log">
+      <ol id="commits"></ol>
+      <article class="panel" id="stage" aria-live="polite"></article>
+    </div>`)}
+
+  ${M(`method`,`A fair comparison`,`Each pair starts from the same initial Python solution.`,`
+    <ol class="flow">
+      <li><b>Initial solution</b>shared by both</li>
+      <li><b>Public tests</b>find failures</li>
+      <li><b>Repair | Restart</b>up to 2 more generations</li>
+      <li><b>Select</b>best public score; earliest wins ties</li>
+      <li><b>Hidden tests</b>final grade only</li>
+    </ol>
+    <ul class="chips">${j([`LiveCodeBench code_generation_lite v6`,`GPT-4.1 · temp 0.7`,`30 problems: 8 easy, 12 medium, 10 hard`,`5 repeats each`,`4,000 tokens per arm`,`1,200 output-token cap`,`stop when public tests pass`],e=>`<li>${e}</li>`)}</ul>
+    <div class="cols teach-grid">
+      <article class="panel teach"><small>DATA ORIGIN · 01</small><h3>Who made the tests?</h3>
+        <p>The programming tasks were drawn from <b>LiveCodeBench code_generation_lite v6</b>. For AtCoder tasks such as <a class="teach-link" href="https://atcoder.jp/contests/abc387/tasks/abc387_b" target="_blank" rel="noopener noreferrer">abc387_b ↗</a>, the <b>public examples</b> originate from the sample input/output pairs published with the original contest problem. LiveCodeBench packages test data into a consistent benchmark.</p>
+        <p class="note">Other tasks can originate from additional competitive-programming platforms; the dataset's public and private cases should not be confused with tests newly written by this project.</p>
+      </article>
+      <article class="panel teach"><small>TEST ROLES · 02</small><h3>Public feedback, hidden grading</h3>
+        <div class="mini-test"><span>PUBLIC TESTS</span><strong>Detect errors and select candidates</strong><small>Inputs + expected outputs available to the local test runner; failed cases may appear in repair prompts.</small></div>
+        <div class="mini-test"><span>HIDDEN TESTS</span><strong>Evaluate the selected code only</strong><small>Not revealed to GPT-4.1 during code generation or repairs. Most tasks had 40; two had only one.</small></div>
+        <p class="note">“Hidden” here means withheld from the generating model and selection procedure—not necessarily inaccessible to the researcher.</p>
+      </article>
+    </div>
+    <article class="panel teach"><small>THE REPEAT COUNT · 03</small><h3>30 distinct problems × 5 complete trials = 150 paired trials</h3>
+      <div class="repeat-example"><span class="repeat-name">Example: one problem</span><div class="repeat-trials"><span>main-t01</span><span>main-t02</span><span>main-t03</span><span>main-t04</span><span>main-t05</span></div></div>
+      <p>Each repetition starts with a <b>new initial generation</b> for the same problem (GPT-4.1, temperature 0.7). Within that repetition, <b>repair and restart share that exact initial code</b>, but take separate follow-up paths if public tests fail.</p>
+      <p class="note">Five repetitions are not five consecutive repairs. The limits inside any one trial were at most two additional generations per strategy. Counts: 8 easy × 5 = 40; 12 medium × 5 = 60; 10 hard × 5 = 50.</p>
+    </article>
+    <article class="panel teach"><small>NO HUMAN IN THE LOOP · 04</small><h3>Where does repair feedback come from?</h3>
+      <div class="teach-flow" aria-label="Automatic feedback pipeline"><span>AI writes code</span><b>→</b><span>Python runner executes public tests</span><b>→</b><span>Compare expected vs actual</span><b>→</b><span>Repair prompt includes failed cases</span></div>
+      <p>The test runner records the input, expected output, actual output and any execution error. <b>It does not tell the AI which line is wrong</b>; the model must diagnose and revise the code. Restart gets the original task again, <b>without</b> the previous code or failed-test feedback.</p>
+      <p class="note">Hidden tests are not used anywhere in this feedback loop. They run only after the final candidate has been chosen by public-test score.</p>
+    </article>
+`)}
+
+  ${M(`budget`,`Every attempt has a price`,`An illustrative simulator for the 4,000-token cap.`,`
+    <div class="panel">
+      <p class="total" id="total" aria-live="polite"></p>
+      <div class="stack" id="stack"><i></i><i></i><i></i></div>
+      <div class="cols three">${j([`Initial code`,`Extra attempt 1`,`Extra attempt 2`],(e,t)=>`
+        <label class="slider s${t}"><span>${e}<output></output></span><input type="range" data-budget="${t}" min="${t?0:500}" max="3000" step="100"></label>`)}</div>
+    </div>
+    <p class="note">Actual mean spend: sampling 1,460.5 tokens, refinement 1,580.3.</p>`)}
+
+  ${M(`cases`,`Guess the winner`,`Real trials from Experiment 1, with saved code.`,`
+    <div class="cols">${j(b,e=>`
+      <article class="panel" data-case="${e.id}">
+        <small>${e.tag}</small><h3>${e.title}</h3><p>${e.bug}</p>
+        <div class="row"><button data-guess="sampling">Restart wins</button><button data-guess="refinement">Repair wins</button></div>
+        <div class="reveal">
+          <p class="verdict"></p>
+          ${N(`Restart`,`${e.sampling}/40`,e.sampling*2.5,`sampling`)}
+          ${N(`Repair`,`${e.refinement}/40`,e.refinement*2.5,`refinement`)}
+          <p>${e.why}</p>
+        </div>
+        <button class="link" data-code="${e.id}">View Python code →</button>
+      </article>`)}</div>
+    <p class="note">Picked after results were known; they illustrate, not predict.</p>
+  <div class="panel evidence" aria-label="Before and after code comparison">
+    <small>CODE DIFF · abc399_f / main-t02 · archived excerpts</small>
+    <h3>Repair a local mathematical error</h3>
+    <div class="cols">
+      <div class="diffcard removed"><small>− INITIAL · incorrect</small><pre>invfact[i] = inv[i] * fact[i-1] % MOD</pre><p>The expression does not compute 1/i! modulo MOD.</p></div>
+      <div class="diffcard added"><small>+ REPAIR · corrected</small><pre>invfact[max_n] = pow(fact[max_n], MOD - 2, MOD)
+for i in range(max_n, 0, -1):
+    invfact[i - 1] = invfact[i] * i % MOD</pre><p>Start with the modular inverse of the final factorial, then work backward.</p></div>
+    </div>
+    <p><b>Hidden tests:</b> restart 9/40 → repair 40/40. The existing prefix-sum/binomial approach survives; a specific calculation changes.</p>
+    <button class="link" data-code="repair">Inspect full archived Python →</button>
+    <hr>
+    <small>CONTRAST · abc394_c / main-t05</small><h3>Restart can escape a flawed assumption</h3>
+    <div class="cols"><div class="diffcard removed"><small>− INITIAL · assumption</small><pre># Since each replacement does not create overlapping new "WA" substrings,</pre><p>New WA patterns can appear to the left after replacement.</p></div><div class="diffcard added"><small>+ FRESH SOLUTION · recheck</small><pre>if i > 0:
+    i -= 1</pre><p>Revisit the preceding position after replacement.</p></div></div>
+    <p><b>Hidden tests:</b> restart 40/40; repair 39/40. These examples illustrate possible mechanisms, not a validated strategy-selection rule.</p>
+    <button class="link" data-code="restart">Inspect full archived Python →</button>
+  </div>`)}
+
+  ${M(`results`,`A close result`,`Each square is one trial; filled means every hidden test passed (squares are grouped, not in run order).`,`
+    <div class="tabs" role="group" aria-label="Result subset">${j(Object.entries(y),([e,t])=>`<button data-view="${e}">${t.label}</button>`)}</div>
+    <div class="cols">${F(`sampling`,`Restart · sampling`)}${F(`refinement`,`Repair · refinement`)}</div>
+    <p class="note" id="view-note" aria-live="polite"></p>
+    ${P(-4,6,2,-1.33,2,5.33,`All 150: +2.00 pp, 95% problem-cluster bootstrap interval −1.33 to +5.33. Crosses zero.`)}
+    <div class="cols three">${j(ne,([e,t,n,r])=>`
+      <article class="panel"><h3>${e} · ${t}</h3>${N(`Restart`,`${n}/${t}`,n/t*100,`sampling`)}${N(`Repair`,`${r}/${t}`,r/t*100,`refinement`)}</article>`)}</div>
+    <div class="cols three stats">
+      <p class="panel"><b>+119.8</b>extra tokens per trial for repair, on average</p>
+      <p class="panel"><b>10/87</b>public-passing starts still failed a hidden test</p>
+      <p class="panel"><b>6 vs 9</b>of 63 initial failures solved: restart vs repair</p>
+    </div>
+    <article class="panel">
+      <small>abc397_b · trial 05</small><h3>Same public score, different outcome</h3>
+      <div class="cols">
+        <div>${N(`Restart · public 3/3`,`hidden 16/40`,40,`sampling`)}</div>
+        <div>${N(`Repair · public 3/3`,`hidden 40/40`,100,`refinement`)}</div>
+      </div>
+      <button class="link" data-code="public-hidden">View all three versions →</button>
+    </article>`)}
+
+  ${M(`evidence`,`Experiment 1: key findings`,`The most important observations from the 150 paired trials.`,`
+    <div class="cols">
+      <article class="panel finding-card"><small>01 · ACCURACY</small><h3>A small observed advantage for repair</h3>
+        <div class="finding-stat">57.3% <span>repair</span> <i>vs</i> 55.3% <span>restart</span></div>
+        <p><b>86/150</b> selected repair solutions and <b>83/150</b> restart solutions were fully correct on available hidden tests. That is a <b>+2.0 percentage-point</b> difference, not a conclusive overall winner.</p>
+      </article>
+      <article class="panel finding-card"><small>02 · COMPUTATIONAL COST</small><h3>The small accuracy gain had a token cost</h3>
+        <div class="finding-stat">+119.8 <span>tokens/trial</span></div>
+        <p>Mean token use was <b>1,460.5</b> for restart and <b>1,580.3</b> for repair. Repair consumed about <b>8.2% more</b> tokens on average, even though both had the same 4,000-token cap.</p>
+      </article>
+      <article class="panel finding-card"><small>03 · WHEN REPAIR WAS ACTUALLY NEEDED</small><h3>Only 63 initial solutions triggered another attempt</h3>
+        <div class="finding-stat">6 <span>restart</span> <i>vs</i> 9 <span>repair</span></div>
+        <p>Of the <b>63 initially public-failing trials</b>, restart recovered six fully correct outcomes and repair recovered nine. The other 87 trials stopped immediately after passing public tests.</p>
+      </article>
+      <article class="panel finding-card"><small>04 · TEST COVERAGE</small><h3>Passing public tests can be misleading</h3>
+        <div class="finding-stat">10/87 <span>hidden failures</span></div>
+        <p>Ten initial solutions passed every public test but still failed hidden evaluation. Visible tests were useful for selection, but they were <b>not proof of general correctness</b>.</p>
+      </article>
+    </div>
+    <article class="panel finding-card"><small>05 · DIFFICULTY MATTERS</small><h3>Both methods struggled much more on hard problems</h3>
+      <div class="cols three">
+        <div class="finding-sub"><b>Easy</b><strong>40/40 · 40/40</strong><span>Restart · repair</span></div>
+        <div class="finding-sub"><b>Medium</b><strong>37/60 · 38/60</strong><span>Restart · repair</span></div>
+        <div class="finding-sub"><b>Hard</b><strong>6/50 · 8/50</strong><span>Restart · repair</span></div>
+      </div>
+      <p class="note">This is descriptive evidence, not proof that one method is better at a given difficulty. The 95% problem-cluster interval for the overall repair-minus-restart difference was −1.33 to +5.33 percentage points.</p>
+    </article>
+    <p class="note">These 150 observations come from <b>30 distinct problems repeated five times</b>. See the real code differences above for examples of both strategies succeeding.</p>`) }
+
+  ${M(`feedback`,`Experiment 2: shorter feedback?`,`63 initially failing trials across 17 problems, same 4,000-token cap.`,`
+
+    <article class="panel teach"><small>WHY EXPERIMENT 2 EXISTS · FOLLOW-UP TO EXPERIMENT 1</small><h3>Experiment 1 revealed a new question: is detailed failure feedback worth its token cost?</h3>
+      <div class="why2"><div><small>EXPERIMENT 1</small><b>Repair: 86/150 vs restart: 83/150</b><p>Repair had a small, uncertain accuracy lead but used about 119.8 more tokens per trial.</p></div><span>→</span><div><small>FOLLOW-UP QUESTION</small><b>Could we save repair-context tokens?</b><p>Detailed JSON failure reports require input tokens and may limit how much of the budget remains.</p></div><span>→</span><div><small>EXPERIMENT 2</small><b>Original versus compact feedback</b><p>Same 63 initially public-failing trials; only these trials could receive repair feedback.</p></div></div>
+      <p><b>Hypothesis:</b> Shorter feedback might free token budget for repairs without harming hidden-test correctness. Both variants kept the same saved initial solution, model, temperature, 4,000-token cap, two-repair maximum, and public-based selection.</p>
+      <p class="note">This was an exploratory extension, not a separate 63-problem study: there were <b>63 repetitions from 17 distinct problems</b>. The intervention simultaneously changed format, field lengths and maximum failures (3 to 2), while new model completions remained stochastic. It cannot isolate feedback length as the sole cause.</p>
+    </article>
+    <div class="cols">
+      <article class="panel"><h3>Original</h3><p>Indented JSON, up to 3 failures, longer fields.</p><pre>{ "failed_tests": [
+  { "input": "…", "expected": "…",
+    "actual": "…", "error": "…" }
+] }</pre></article>
+      <article class="panel"><h3>Compact</h3><p>Plain text, up to 2 failures, shorter fields.</p><pre>PUBLIC TEST FAILURES:
+Case 1
+Input: …
+Expected: …  Got: …</pre></article>
+    </div>
+    <p class="note">Simplified illustrations, not the saved prompts.</p>
+    <table class="panel">
+      <tr><th>Measure</th><th>Original</th><th>Compact</th></tr>
+      <tr><td>Fully correct</td><td>9/63 (14.3%)</td><td>6/63 (9.5%)</td></tr>
+      <tr><td>Mean tokens per trial</td><td>2,932.8</td><td>2,947.5</td></tr>
+      <tr><td>Repairs generated</td><td>88</td><td>89</td></tr>
+      <tr><td>Public score improved</td><td>17</td><td>19</td></tr>
+    </table>
+    <article class="panel evidence"><small>05 · EXACT MATCHED OUTCOMES</small><h3>Most initial failures remain unsolved</h3>
+      <div class="outcome-stack" role="img" aria-label="5 both succeed, 4 original only, 1 compact only, 53 neither"><i style="width:7.9365%;background:var(--green)"></i><i style="width:6.3492%;background:var(--blue)"></i><i style="width:1.5873%;background:var(--red)"></i><i style="width:84.127%;background:var(--line)"></i></div>
+      <div class="outcome-legend"><span><b>5</b> Both succeed</span><span><b>4</b> Original only</span><span><b>1</b> Compact only</span><span><b>53</b> Neither</span></div>
+      <p>Compact improved public scores more often (19 vs 17), but six compact selections passed all public tests without passing all hidden tests. Mean spend increased by 14.7 tokens, despite shorter feedback.</p>
+      <table><tr><th>Difficulty</th><th>Original</th><th>Compact</th></tr><tr><td>Medium · 24</td><td>6/24 (25.0%)</td><td>2/24 (8.3%)</td></tr><tr><td>Hard · 39</td><td>3/39 (7.7%)</td><td>4/39 (10.3%)</td></tr></table>
+    </article>
+    <article class="panel evidence"><small>06 · DISCORDANT CASES</small><h3>Same starting code, different feedback outcomes</h3>
+      <div class="cols"><div><h3>abc388_g / t01</h3>${N(`Original`,`25/40`,62.5,`sampling`)}${N(`Compact`,`40/40`,100,`refinement`)}<p>Compact-only full success.</p></div><div><h3>abc397_b / t04</h3>${N(`Original`,`40/40`,100,`sampling`)}${N(`Compact`,`10/40`,25,`refinement`)}<p>Compact passed 3/3 public tests but generalized poorly.</p></div></div>
+      <p class="note">Observed differences do not isolate feedback length: formatting, truncation and failure count changed together, and model completions were stochastic.</p>
+    </article>
+    ${P(-20,5,5,-17.39,-4.76,3.39,`Compact − original: −4.76 pp, 95% interval −17.39 to +3.39. Not reliably worse, and no demonstrated benefit.`)}`)}
+
+  ${M(`conclusion`,`No permanent winner`,``,`
+    <blockquote>A useful coding agent should know when feedback is worth its cost.</blockquote>
+    <div class="cols three">
+      <article class="panel"><h3>Evidence</h3><p>Repair helps when failures point to a fixable bug.</p></article>
+      <article class="panel"><h3>Budget</h3><p>Old code and feedback cost tokens.</p></article>
+      <article class="panel"><h3>Evaluation</h3><p>Passing public tests is not proof of correctness.</p></article>
+    </div>
+    <article class="panel evidence"><h3>What an adaptive agent might consider</h3><ol class="flow"><li><b>Diagnose</b>Local error or flawed approach?</li><li><b>Check budget</b>Can another attempt fit?</li><li><b>Assess tests</b>Are visible examples sufficient?</li><li><b>Choose</b>Repair, restart, or stop</li></ol><p class="note">Proposed decision framework, not an experimentally validated policy.</p></article>
+    <p><b>Future work (not yet tested):</b> an agent that chooses to repair, restart or stop.</p>
+    <p class="actions"><button class="btn primary" data-act="summary">Copy research summary</button></p>
+    <details><summary>Reproducibility and limits</summary>
+      <p>Dataset: LiveCodeBench code_generation_lite v6, revision 0fe84c3912ea0c4d4a78037083943e8f0c4dd505. Model: GPT-4.1 (2025-04-14), not trained or fine-tuned. Source commit 1310cc5454f04707b4aabb676d282d0adc7a25a2. Problem clusters: 30 main, 17 follow-up (exploratory). Hidden-test coverage is uneven: two main-study problems have one hidden test per trial.</p>
+    </details>`)}
+
+
+  ${M(`explain`,`Key terms & what they mean`,`Short explanations of concepts that can be confusing when reading the experiments.`,`
+    <div class="panel glossary-intro"><p>Use this glossary to distinguish <b>public vs hidden tests</b>, <b>repetitions vs repair attempts</b>, <b>accuracy vs token cost</b>, and <b>observed results vs statistical evidence</b>.</p>
+      <input type="search" id="search" placeholder="Search a research term…" aria-label="Search technical terms">
+      <dl class="terms" id="terms"></dl>
+    </div>
+    <p class="note">All definitions describe the setup used here. The adaptive repair-or-restart decision policy is a future idea, not an evaluated model.</p>`) }
+
+  ${M(`quiz`,`Check yourself`,``,`
+    <div class="panel" id="quiz-box"></div>
+`)}
+</main>
+<dialog id="code">
+  <header><h3 id="code-title"></h3><button data-act="close" aria-label="Close">✕</button></header>
+  <p id="code-summary"></p>
+  <div class="tabs" id="code-tabs"></div>
+  <p class="note" id="code-note"></p>
+  <pre id="code-pre"></pre>
+  <footer><small>Archived files; scores are recorded, not re-run.</small><span><button class="btn" data-act="copy">Copy</button> <button class="btn" data-act="download">Download .py</button></span></footer>
+</dialog>
+<div id="toast" role="status"></div>`;function I(e){document.documentElement.dataset.theme=e.theme,O(`#commits`).innerHTML=j(v,([t],n)=>`<li><button data-stage="${n}" aria-pressed="${n===e.stage}">${t}</button></li>`);let[,t,n,r]=v[e.stage];O(`#stage`).innerHTML=`<small>${e.stage+1} / ${v.length}</small><h3>${t}</h3><p>${n}</p><p class="diff">+ ${r}</p>
+    <button class="btn" data-stage="${(e.stage+1)%v.length}">Next →</button>`;let i=e.budget.reduce((e,t)=>e+t,0),a=i>4e3;O(`#total`).innerHTML=`<b>${A(i)}</b> / 4,000 · ${a?`over by ${A(i-4e3)}`:`${A(4e3-i)} left`}`,O(`#total`).classList.toggle(`over`,a),document.querySelectorAll(`#stack i`).forEach((t,n)=>t.style.width=`${e.budget[n]/Math.max(i,4e3)*100}%`),document.querySelectorAll(`[data-budget]`).forEach((t,n)=>{t.value=String(e.budget[n]),t.parentElement.querySelector(`output`).textContent=A(e.budget[n])});for(let t of b){let n=O(`[data-case="${t.id}"]`),r=e.guesses[t.id],i=t.refinement>t.sampling?`refinement`:`sampling`;n.classList.toggle(`revealed`,!!r),n.querySelectorAll(`[data-guess]`).forEach(e=>{e.disabled=!!r,e.setAttribute(`aria-pressed`,String(e.dataset.guess===r))}),n.querySelector(`.verdict`).textContent=r?r===i?`✓ Good call`:`✗ Surprise`:``}let o=y[e.view];for(let[e,t]of[[`sampling`,o.s],[`refinement`,o.r]])O(`#${e}-pct`).textContent=`${ie(t,o.n)}%`,O(`#${e}-count`).textContent=`${t} / ${o.n} fully correct`,O(`#${e}-grid`).innerHTML=Array.from({length:o.n},(e,n)=>`<i${n<t?` class="on"`:``}></i>`).join(``);O(`#view-note`).textContent=o.note,document.querySelectorAll(`[data-view]`).forEach(t=>t.setAttribute(`aria-pressed`,String(t.dataset.view===e.view))),R(e.answers)}var L=E.state.answers.length;function R(e){let t=e.filter((e,t)=>e===S[t].correct).length;e.length||(L=0);let n=L,r=S[n];if(!r){O(`#quiz-box`).innerHTML=`<h3>Score: ${t} / ${S.length}</h3><button class="btn" data-act="retry">Try again</button>`;return}let i=e[n],a=i!==void 0;O(`#quiz-box`).innerHTML=`<small>${n+1} / ${S.length} · score ${t}</small><h3>${r.q}</h3>
+    <div class="options">${j(r.a,(e,t)=>`<button data-answer="${t}" ${a?`disabled`:``} class="${a&&t===r.correct?`right`:a&&t===i?`wrong`:``}">${e}</button>`)}</div>
+    ${a?`<p role="status">${i===r.correct?`✓ Correct.`:`✗ Not quite.`} ${r.why}</p><button class="btn" data-act="next">Next →</button>`:``}`}function z(e=``){let t=e.trim().toLowerCase(),n=x.filter(e=>e.join(` `).toLowerCase().includes(t));O(`#terms`).innerHTML=j(n,([e,t])=>`<div><dt>${e}</dt><dd>${t}</dd></div>`)||`<p>No match.</p>`}var B={id:`repair`,file:0},V=()=>g[B.id].files[B.file];function H(){let e=g[B.id],t=V();O(`#code-title`).textContent=e.title,O(`#code-summary`).textContent=e.summary,O(`#code-tabs`).innerHTML=j(e.files,(e,t)=>`<button data-file="${t}" aria-pressed="${t===B.file}">${k(e.label)}</button>`),O(`#code-note`).textContent=`${t.name} · ${t.scores}. ${t.note}`,O(`#code-pre`).innerHTML=j(t.code.replace(/\n$/,``).split(`
+`),e=>`<code class="${t.highlight.some(t=>e.includes(t))?`hl`:``}">${k(e)||` `}</code>`),O(`#code-pre`).scrollTop=0}var U=[`$ python solution.py`,`test_1  PASS`,`test_2  FAIL`,`test_3  FAIL`,`# your move ↓`],W={repair:[`$ ./repair`,`  prompt = task + old_code + feedback`,`  keeps the idea, costs more tokens`],restart:[`$ ./restart`,`  prompt = task`,`  new idea, may repeat the mistake`]},G=0;function K(e){clearInterval(G);let t=t=>{O(`#term`).innerHTML=j(e.slice(0,t),e=>`<span class="${e.includes(`FAIL`)?`bad`:e.includes(`PASS`)?`good`:e.startsWith(`$`)?`cmd`:`dim`}">${k(e)}</span>`)};if(matchMedia(`(prefers-reduced-motion: reduce)`).matches)return t(e.length);let n=0;G=window.setInterval(()=>{t(++n),n>=e.length&&clearInterval(G)},260)}var q=0;function J(e){O(`#toast`).textContent=e,clearTimeout(q),q=window.setTimeout(()=>O(`#toast`).textContent=``,2500)}var Y=e=>navigator.clipboard.writeText(e).then(()=>J(`Copied`),()=>J(`Copy blocked by browser`)),X={theme:()=>D({theme:E.state.theme===`dark`?`light`:`dark`}),full:()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>J(`Fullscreen unavailable`))},print:()=>print(),reset:()=>{D({...T,theme:E.state.theme}),J(`Interactions reset`)},next:()=>{L++,R(E.state.answers)},retry:()=>D({answers:[]}),summary:()=>Y(C),copy:()=>Y(V().code),download:()=>{let e=URL.createObjectURL(new Blob([V().code],{type:`text/x-python`}));Object.assign(document.createElement(`a`),{href:e,download:V().name}).click(),setTimeout(()=>URL.revokeObjectURL(e),1e3)},close:()=>O(`#code`).close()};document.addEventListener(`click`,e=>{let t=e.target;if(t===O(`#code`))return X.close();let n=t.closest(`button`);if(!n)return;let r=n.dataset;if(r.act)X[r.act]();else if(r.run)K([...U.slice(0,4),...W[r.run]]);else if(r.stage)D({stage:Number(r.stage)});else if(r.view)D({view:r.view});else if(r.guess){let e=n.closest(`[data-case]`).dataset.case;D({guesses:{...E.state.guesses,[e]:r.guess}})}else r.answer?D({answers:[...E.state.answers,Number(r.answer)]}):r.code?(B={id:r.code,file:0},H(),O(`#code`).showModal()):r.file&&(B.file=Number(r.file),H())}),document.addEventListener(`input`,e=>{let t=e.target;t.dataset.budget&&D({budget:E.state.budget.map((e,n)=>n===Number(t.dataset.budget)?Number(t.value):e)}),t.id===`search`&&z(t.value)});var Z=[...document.querySelectorAll(`main > section`)],Q=()=>Z.reduce((e,t,n)=>t.getBoundingClientRect().top<=innerHeight*.4?n:e,0);function $(){let e=document.documentElement.scrollHeight-innerHeight;O(`#progress`).style.width=`${e>0?scrollY/e*100:0}%`;let t=Z[Q()].id;document.querySelectorAll(`.top nav a`).forEach(e=>e.classList.toggle(`active`,e.getAttribute(`href`)===`#${t}`))}addEventListener(`scroll`,$,{passive:!0}),addEventListener(`keydown`,e=>{let t=e.key===`ArrowRight`?1:e.key===`ArrowLeft`?-1:0;!t||e.altKey||e.metaKey||e.ctrlKey||O(`#code`).open||e.target.closest(`input, textarea, button, pre`)||(e.preventDefault(),Z[Math.max(0,Math.min(Z.length-1,Q()+t))].scrollIntoView())}),addEventListener(`beforeprint`,()=>document.querySelectorAll(`details`).forEach(e=>e.open=!0)),E.subscribe(e=>{try{localStorage.setItem(w,JSON.stringify(e))}catch{}I(e)}),I(E.state),z(),K(U),$();</script>
+    <style rel="stylesheet" crossorigin>:root{--bg:#080a18;--panel:#10132a;--line:#262b52;--text:#e8eaff;--mute:#949ac4;--blue:#6f7bff;--red:#ff5470;--green:#4be3a4;--mono:ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}:root[data-theme=light]{--bg:#f6f7fd;--panel:#fff;--line:#dcdff2;--text:#161a3a;--mute:#585e86;--blue:#1b10d8;--red:#c10a28;--green:#08754d;--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}body{color:var(--text);background-color:var(--bg);background-image:linear-gradient(color-mix(in srgb, var(--line) 35%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--line) 35%, transparent) 1px, transparent 1px);background-size:48px 48px;margin:0;font:15px/1.6 system-ui,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer;background:var(--panel);border:1px solid var(--line);font:13px var(--mono);border-radius:6px;padding:7px 12px}button:hover:not(:disabled){border-color:var(--blue)}button:disabled{cursor:default;opacity:.65}button[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb, var(--blue) 20%, var(--panel));opacity:1}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}h1,h2,h3{letter-spacing:-.02em;margin:0 0 8px;line-height:1.2}h1{font:700 clamp(28px, 4vw, 42px)/1.15 var(--mono)}h1 i{color:var(--mute);font-style:normal;font-weight:400}h1 em{color:var(--red);font-style:normal}h2{font:700 22px var(--mono)}h3{font-size:16px}p{margin:0 0 12px}small,.note,figcaption{color:var(--mute);font-size:12px}#progress{background:linear-gradient(90deg, var(--blue), var(--red));z-index:20;height:2px;position:fixed;inset:0 auto auto 0}.top{z-index:10;background:color-mix(in srgb, var(--bg) 88%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;display:flex;position:sticky;top:0}.brand{font:700 15px var(--mono)}.brand i{color:var(--red);font-style:normal}.top nav{scrollbar-width:none;gap:2px;min-width:0;display:flex;overflow-x:auto}.top nav a{color:var(--mute);font:12px var(--mono);border-radius:5px;padding:4px 8px}.top nav a.active{color:var(--text);background:color-mix(in srgb, var(--blue) 22%, transparent)}.tools{gap:4px;display:flex}.tools button{padding:4px 9px}main{max-width:940px;margin:auto;padding:0 20px}section{border-bottom:1px solid var(--line);padding:52px 0}.path{font:12px var(--mono);color:var(--mute);margin-bottom:6px}.path:before{content:"// ";color:var(--blue)}.path b{color:var(--blue);font-weight:400}.lead{color:var(--mute);max-width:60ch}.hero{grid-template-columns:1fr 1fr;align-items:center;gap:36px;min-height:calc(100svh - 52px);display:grid}.actions{flex-wrap:wrap;gap:8px;margin:20px 0;display:flex}.btn{border:1px solid var(--line);background:var(--panel);font:13px var(--mono);border-radius:6px;padding:8px 14px;display:inline-block}.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:700}.hero dl{gap:28px;margin:0;display:flex}.hero dt{font:700 20px var(--mono)}.hero dd{color:var(--mute);margin:0;font-size:12px}.terminal{color:#dfe2ff;box-shadow:0 0 60px color-mix(in srgb, var(--blue) 30%, transparent);background:#0b0d1f;border:1px solid #343a73;border-radius:10px;min-width:0;overflow:hidden}.terminal header,.terminal footer{background:#151937;align-items:center;gap:6px;padding:10px 14px;display:flex}.terminal header i{background:#ff5470;border-radius:50%;width:9px;height:9px}.terminal header i:nth-child(2){background:#ffc857}.terminal header i:nth-child(3){background:#4be3a4}.terminal header span{font:11px var(--mono);color:#949ac4;margin-left:auto}.terminal pre{height:210px;font:13px/1.8 var(--mono);white-space:pre-wrap;margin:0;padding:16px}.terminal pre span{display:block}.terminal button{color:#dfe2ff;background:#0b0d1f;border-color:#343a73;flex:1}.cmd{color:#8d97ff}.good{color:#4be3a4}.bad{color:#ff7089}.dim{color:#949ac4}.cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;display:grid}.cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;margin:0 0 12px;padding:18px}.cols>.panel{margin:0}article.refinement{border-top:2px solid var(--blue)}article.sampling{border-top:2px solid var(--red)}.row{flex-wrap:wrap;gap:8px;margin-bottom:10px;display:flex}button.link{color:var(--blue);background:0 0;border:0;margin-top:6px;padding:0}.log{grid-template-columns:210px 1fr;gap:16px;display:grid}.log ol{margin:0;padding:0;list-style:none}.log li{padding-left:20px;position:relative}.log li:before{content:"";border:2px solid var(--blue);background:var(--bg);z-index:1;border-radius:50%;width:9px;height:9px;position:absolute;top:12px;left:3px}.log li:after{content:"";background:var(--line);width:1px;position:absolute;top:0;bottom:0;left:7px}.log li button{text-align:left;background:0 0;border-color:#0000;width:100%}.log li button[aria-pressed=true]{background:color-mix(in srgb, var(--blue) 18%, transparent);border-color:var(--blue)}.log .panel{margin:0}.diff{font:13px var(--mono);color:var(--green);background:color-mix(in srgb, var(--green) 10%, transparent);border-radius:6px;padding:8px 12px}.flow{counter-reset:step;grid-template-columns:repeat(5,1fr);gap:18px;padding:0;list-style:none;display:grid}.flow li{background:var(--panel);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:12px;font-size:12px;position:relative}.flow b{color:var(--text);font:700 13px var(--mono);margin-bottom:4px;display:block}.flow li:not(:last-child):after{content:"→";color:var(--blue);position:absolute;top:35%;right:-15px}.chips{flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;display:flex}.chips li{border:1px solid var(--line);font:12px var(--mono);color:var(--mute);border-radius:20px;padding:3px 11px}.total{font:13px var(--mono)}.total b{font-size:24px}.total.over{color:var(--red)}.stack{background:var(--line);border-radius:5px;height:22px;margin-bottom:16px;display:flex;overflow:hidden}.stack i{transition:width .2s}.stack i:first-child,.s0 input{background:var(--mute);accent-color:var(--mute)}.stack i:nth-child(2){background:var(--blue)}.stack i:nth-child(3){background:var(--green)}.slider span{font:12px var(--mono);justify-content:space-between;gap:8px;display:flex}.slider input{background:0 0;width:100%}.s1 input{accent-color:var(--blue)}.s2 input{accent-color:var(--green)}.reveal{display:none}.revealed .reveal{animation:.3s rise;display:block}.verdict{font:700 13px var(--mono)}.bar{font:12px var(--mono);grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:10px;display:grid}.bar i{background:var(--line);border-radius:4px;grid-column:1/-1;height:6px;overflow:hidden}.bar em{height:100%;display:block}.sampling{--c:var(--red)}.refinement{--c:var(--blue)}.bar em{background:var(--c)}.tabs{flex-wrap:wrap;gap:6px;margin-bottom:12px;display:flex}.units{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}.units header{font:12px var(--mono);justify-content:space-between;align-items:baseline;gap:8px;display:flex}.units header b{color:var(--c);font-size:24px}.grid{grid-template-columns:repeat(15,1fr);align-content:start;gap:3px;margin:10px 0;display:grid}.grid i{aspect-ratio:1;background:var(--line);border-radius:2px}.grid i.on{background:var(--c);animation:.3s rise}@keyframes rise{0%{opacity:0;transform:translateY(4px)}}figure svg{width:100%;display:block;overflow:visible}svg .axis{stroke:var(--line)}svg .zero{stroke:var(--mute);stroke-dasharray:4}svg .range{stroke:var(--blue);stroke-width:6px;stroke-linecap:round}svg circle{fill:var(--red)}svg text{fill:var(--mute);font:11px var(--mono);text-anchor:middle}.stats p{color:var(--mute);font-size:12px}.stats b{font:700 20px var(--mono);color:var(--text);display:block}pre{font:12px/1.7 var(--mono);margin:0;overflow:auto}article pre{background:var(--bg);border-radius:6px;padding:12px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:7px 4px}tr:last-child td{border:0}td:not(:first-child){font-family:var(--mono)}blockquote{border-left:3px solid var(--red);font:17px/1.5 var(--mono);margin:0 0 18px;padding-left:14px}details{margin-top:14px}summary{cursor:pointer;font:13px var(--mono);color:var(--blue);margin-bottom:8px}.options{gap:8px;margin:12px 0;display:grid}.options button{text-align:left;padding:11px 14px}.options .right{border-color:var(--green);color:var(--green);opacity:1}.options .wrong{border-color:var(--red);color:var(--red);opacity:1}#search{background:var(--panel);border:1px solid var(--line);border-radius:6px;width:100%;margin-bottom:12px;padding:8px 12px}.terms{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;display:grid}.terms dt{font:700 13px var(--mono)}.terms dd{color:var(--mute);margin:0;font-size:13px}dialog{background:var(--panel);width:min(860px,94vw);max-height:90vh;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:18px}dialog::backdrop{background:#02030acc}dialog header,dialog footer{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;display:flex}dialog header h3{flex:1}#code-pre{color:#dfe2ff;counter-reset:line;background:#0b0d1f;border-radius:8px;max-height:46vh;margin-bottom:12px;padding:12px 0}#code-pre code{width:max-content;min-width:100%;font-family:var(--mono);counter-increment:line;padding-right:12px;display:block}#code-pre code:before{content:counter(line);text-align:right;color:#686f9e;width:44px;margin-right:12px;display:inline-block}#code-pre .hl{background:#6f7bff38}#toast{z-index:30;background:var(--blue);color:var(--bg);font:13px var(--mono);border-radius:6px;padding:8px 14px;position:fixed;bottom:16px;right:16px}#toast:empty{display:none}@media (width<=860px){.top{flex-wrap:wrap;padding:8px 16px}.top nav{order:3;width:100%}html{scroll-padding-top:92px}}@media (width<=680px){main{padding:0 16px}.hero,.log,.cols,.cols.three,.terms{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.flow{grid-template-columns:1fr}.flow li:not(:last-child):after{content:"↓";top:auto;bottom:-21px;right:50%}}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}@media print{:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#fff;--panel:#fff;--text:#111;--mute:#444;--line:#ccc;--blue:#1b10d8;--red:#c10a28}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background-image:none}.top,#progress,.terminal,.actions,#quiz-box,#search,button.link,.tabs{display:none}.hero{min-height:0;display:block}.reveal{display:block}.panel,.units{break-inside:avoid}}
+/*$vite$:1*/.evidence{margin-top:16px}.evidence hr{border:0;border-top:1px solid var(--line);margin:20px 0}.diffcard{min-width:0;border:1px solid var(--line);padding:12px;border-radius:8px}.diffcard pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.removed{border-left:3px solid var(--red)}.added{border-left:3px solid var(--green)}.removed small{color:var(--red)}.added small{color:var(--green)}.outcome-stack{height:18px;border:1px solid var(--line);border-radius:5px;overflow:hidden;display:flex;margin:16px 0}.outcome-stack i{display:block;height:100%}.outcome-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}.outcome-legend b{font-family:var(--mono);color:var(--green);margin-right:5px}.evidence table{width:100%;font-size:13px}.evidence details pre{white-space:pre-wrap;overflow-wrap:anywhere}
+/* Additions to the uploaded research site; inherited theme and original components remain untouched. */
+.teach{border-top:2px solid color-mix(in srgb,var(--blue) 65%,var(--line));margin-top:16px}
+.teach h3{font-size:17px;margin:6px 0 12px;line-height:1.35}
+.teach small{font:700 10px var(--mono);letter-spacing:.09em;color:var(--green)}
+.teach-grid{margin-top:18px}.teach-grid>.panel{margin:0}
+.teach p{max-width:80ch}
+.teach-link{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.teach-link:hover{color:var(--text)}
+.mini-test{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:12px;margin:10px 0;display:grid;gap:4px}
+.mini-test span{font:700 10px var(--mono);color:var(--blue)}
+.mini-test strong{font-size:13px}.mini-test small{color:var(--mute);font:12px/1.6 system-ui,sans-serif;letter-spacing:0}
+.repeat-example{border:1px solid var(--line);padding:13px;border-radius:8px;margin:14px 0;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.repeat-name{font:12px var(--mono);color:var(--mute)}
+.repeat-trials{display:flex;flex-wrap:wrap;gap:7px}
+.repeat-trials span{font:700 11px var(--mono);color:var(--text);padding:7px 9px;border:1px solid var(--line);border-top:3px solid var(--blue);background:var(--bg);border-radius:5px}
+.teach-flow{display:flex;gap:6px;align-items:stretch;margin:16px 0;flex-wrap:wrap}
+.teach-flow span{flex:1 1 155px;background:var(--bg);border:1px solid var(--line);padding:10px 12px;border-radius:7px;font:12px/1.5 var(--mono);display:grid;place-items:center;text-align:center}
+.teach-flow b{align-self:center;color:var(--red)}
+.teaching-step{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:14px;min-width:0;margin-top:10px}
+.teaching-step b{font-size:13px;display:block;margin:6px 0 8px}.teaching-step p{font-size:13px;margin-bottom:0}.teaching-step pre{white-space:pre-wrap;font:12px/1.65 var(--mono)}
+.teaching-detail{border-top:1px solid var(--line);padding-top:12px}.teaching-detail .cols{margin-top:14px}
+.branch-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 10px}
+.branch-summary>div{display:grid;gap:5px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:14px}
+.branch-summary span{color:var(--green);font:700 10px var(--mono)}.branch-summary b{font-size:17px}.branch-summary small{color:var(--mute);font:12px/1.5 system-ui,sans-serif;letter-spacing:0}
+.math-path{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:14px;display:grid;gap:9px;min-width:0;background:var(--bg)}
+.math-path:nth-child(2){border-left-color:var(--blue)}.math-path small{color:var(--mute);font:10px var(--mono)}.math-path strong{font:700 clamp(13px,1.4vw,17px)/1.5 var(--mono);overflow-wrap:anywhere}.math-path em{font-style:normal;color:var(--green)}.math-path span{color:var(--mute);font-size:12px}
+.confidence-key{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:5px solid var(--blue);gap:10px;margin:14px 0;padding-top:13px;font:12px/1.55 var(--mono);text-align:center}
+.confidence-key span:first-child{color:var(--red)}.confidence-key span:last-child{color:var(--green)}.confidence-key span:nth-child(2){color:var(--mute)}
+.confidence-key b{font-weight:600;color:var(--text)}
+.why2{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;gap:10px;align-items:stretch;margin:15px 0}
+.why2>div{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg)}
+.why2>div small{display:block;margin-bottom:9px}.why2>div b{display:block;margin-bottom:9px;font-size:13px}.why2>div p{font-size:12px;color:var(--mute);margin:0}
+.why2>span{color:var(--blue);font-size:22px;align-self:center;text-align:center}
+.qa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.qa{margin:0;align-self:start;padding:15px 17px}.qa summary{font:700 13px/1.5 var(--mono);color:var(--text);margin:0;list-style-position:inside}
+.qa summary:hover{color:var(--blue)}.qa[open] summary{padding-bottom:12px;color:var(--green)}.qa p{color:var(--mute);font-size:13px;margin:0 0 4px}
+@media(max-width:680px){.branch-summary,.qa-grid{grid-template-columns:1fr}.why2{grid-template-columns:1fr;gap:8px}.why2>span{transform:rotate(90deg);line-height:20px}.teach-flow b{display:none}.confidence-key{font-size:10px;gap:4px}.repeat-trials span{font-size:10px}}
+@media print{.qa{break-inside:avoid}.qa summary{color:#111}.teach-flow span{border-color:#bbb}}
+
+
+/* Simplified findings and searchable presentation glossary */
+.finding-card{border-left:3px solid var(--blue)}
+.finding-card:nth-child(2n){border-left-color:var(--red)}
+.finding-card h3{margin:6px 0 10px}
+.finding-card>small{color:var(--blue);font:700 11px var(--mono)}
+.finding-stat{font:700 clamp(21px,2.5vw,29px)/1.3 var(--mono);letter-spacing:-.04em;color:var(--text);margin:10px 0 12px}
+.finding-stat span{font:500 12px var(--mono);color:var(--mute);letter-spacing:normal}
+.finding-stat i{font:400 12px var(--mono);color:var(--mute);font-style:normal}
+.finding-sub{border:1px solid var(--line);border-radius:8px;padding:13px;background:color-mix(in srgb,var(--panel) 86%,var(--bg))}
+.finding-sub b,.finding-sub strong,.finding-sub span{display:block}
+.finding-sub b{color:var(--mute);font:700 12px var(--mono);margin-bottom:5px}
+.finding-sub strong{font:700 17px var(--mono);margin-bottom:3px}
+.finding-sub span{font:11px var(--mono);color:var(--mute)}
+.glossary-intro{margin-top:14px}
+.glossary-intro #search{margin-top:6px}
+.glossary-intro .terms{max-height:none}
+.glossary-intro .terms>div{background:color-mix(in srgb,var(--panel) 80%,var(--bg));border:1px solid var(--line);border-radius:7px;padding:12px}
+.glossary-intro .terms dt{color:var(--text)}
+.glossary-intro .terms dd{line-height:1.55}
+@media(max-width:680px){.finding-stat{font-size:23px}}
+</style>
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
