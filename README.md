@@ -4,7 +4,7 @@
 
 > **Research question:** Given limited computational resources, when should an AI coding system generate a different solution, and when should it spend those resources repairing its existing one?
 
-This repository contains a reproducible Python experiment comparing two ways of recovering from incorrect AI-generated code: **independent sampling (restart)** and **test-guided refinement (repair)**. It also contains an exploratory follow-up comparing **detailed** and **compact** public-test feedback.
+This repository contains Python code for an experiment comparing two ways of recovering from incorrect AI-generated code: **independent sampling (restart)** and **test-guided refinement (repair)**. It also contains an exploratory follow-up comparing **detailed** and **compact** public-test feedback.
 
 The main result is modest: repair achieved **86/150 fully correct solutions (57.3%)**, compared with **83/150 (55.3%)** for restart. The observed advantage was **+2.0 percentage points**, but the uncertainty interval includes zero, so the study does **not** establish that repair is generally superior.
 
@@ -109,9 +109,9 @@ Compact minus original was **−4.76 percentage points**, with a **95% problem-c
 
 ## 5. Repository workflow and reproducibility
 
-The repository contains source code for loading benchmark tasks, generating model completions, running public tests, comparing strategies, saving checkpoints, evaluating the final selected candidates, and analyzing completed runs.
+The public repository contains the Python experiment code. The saved trial outputs and analysis scripts under `results/` are local files and are not included in a fresh clone.
 
-Important paths used in this project include:
+The project uses the following paths. The `results/` tree is shown for reference and is local only:
 
 ```text
 src/
@@ -132,11 +132,9 @@ results/
     analyze_compact_comparison.py
 ```
 
-> Some earlier development and diagnostic scripts may also exist in `src/` or `results/analysis/`. The layout above identifies the key scripts and saved outputs; the precise contents of your current branch should be checked before reproducing a full paid experiment.
+### Local validation of saved runs
 
-### Read-only analysis of existing results
-
-From the repository root, with the project virtual environment already installed:
+These commands require the local analysis scripts and saved experiment outputs listed above. They won’t run from a fresh public clone. If you have those files, run the following from the repository root with the project virtual environment installed:
 
 ```bash
 .venv/bin/python results/analysis/analyze_five_trials.py --check-only
